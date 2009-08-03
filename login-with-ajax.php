@@ -1,0 +1,145 @@
+<?php
+/*
+Plugin Name: Login With Ajax
+Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
+Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
+Author: NetWebLogic
+Version: 1.0
+Author URI: http://netweblogic.com/
+Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
+
+Copyright (C) 2008 NetWebLogic LLC
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+include_once('login-with-ajax-admin.php');
+
+class LoginWithAjax {
+	
+	// Class initialization
+	function LoginWithAjax() {
+		//Make decision on what to display
+		if ( function_exists('register_sidebar_widget') && !isset($_POST["login-with-ajax"]) ){
+			//Enqueue scripts 
+			wp_enqueue_script( "login-with-ajax-form", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/form.js"), array( 'jquery' ) );
+			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery', 'login-with-ajax-form' ) );
+			//Enqueue stylesheets
+			if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){
+				wp_enqueue_style( "login-with-ajax-css", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
+			}else{
+				wp_enqueue_style( "login-with-ajax-css", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/widget/widget.css") );
+			}
+			//Register widget
+			register_sidebar_widget('Login With Ajax', array(&$this, 'widget'));
+			//Add logout/in redirection
+			add_action('wp_logout', array(&$this, 'logoutRedirect'));
+			add_action('wp_login', array(&$this, 'loginRedirect'));	
+								
+		}elseif ( isset($_POST["login-with-ajax"]) ) {
+			$this->ajax();
+		}
+	}
+	
+	// Decides what action to take from the ajax request
+	function ajax(){
+		switch ( $_POST["login-with-ajax"] ) {
+			case 'login':
+				//A login has been requested
+				$this->ajaxLogin();
+				break;
+			default:
+				echo json_encode(array('result'=>0, 'error'=>'Unknown command requested'));
+				exit();
+				break;
+		}
+	}
+	
+	//Calls normal login and JSON encodes it
+	function ajaxLogin(){
+		echo json_encode($this->login());
+		exit();
+	}
+	
+	// Reads ajax login creds via POSt, calls the login script and interprets the result
+	function login(){
+		$return = array(); //What we send back
+		$loginResult = wp_signon();
+		
+		if ( get_class($loginResult) == 'WP_User' ) {
+			//User login successful
+			/* @var $result WP_User */
+			if(get_option('login-with-ajax_login-refresh') == 1){
+				//Refresh page - todo
+			}else{
+				//Return true value
+				$return['result'] = true;
+			}
+		} elseif ( get_class($loginResult) == 'WP_Error' ) {
+			//User login failed
+			/* @var $result WP_Error */
+			$return['result'] = false;
+			$return['error'] = $loginResult->get_error_message();
+		} else {
+			//Undefined Error
+			$return['result'] = false;
+			$return['error'] = 'An undefined error has ocurred';
+		}
+		
+		//Return the result array with errors etc.
+		return $return;
+	}
+
+	// Generate the login template
+	function widget($args = array()) {
+		extract($args);
+		if(is_user_logged_in()){
+			if( file_exists(TEMPLATEPATH.'/plugins/login-with-ajax/widget_in.php') ){
+				include(TEMPLATEPATH.'/plugins/login-with-ajax/widget_in.php');
+			}else{
+				include('widget/widget_in.php');
+			}
+		}else{
+			if( file_exists(TEMPLATEPATH.'/plugins/login-with-ajax/widget_out.php') ){
+				include(TEMPLATEPATH.'/plugins/login-with-ajax/widget_out.php');
+			}else{
+				include('widget/widget_out.php');
+			}
+		}
+	}
+	
+	function logoutRedirect(){
+		$data = get_option('lwa_data');
+		if( preg_match('/http(s)?:\/\//.+\.[a-zA-Z]{2,3}',$data['logout_redirect'])){
+			header("Location: {$data['logout_redirect']}");
+		}
+	}
+	
+	function loginRedirect(){
+		$data = get_option('lwa_data');
+		if( preg_match('/http(s)?:\/\//.+\.[a-zA-Z]{2,3}',$data['login_redirect'])){
+			header("Location: {$data['login_redirect']}");
+		}		
+	}
+}
+
+function LoginWithAjaxInit(){
+	global $LoginWithAjax; 
+	$LoginWithAjax = new LoginWithAjax();
+}
+
+// Start this plugin once all other plugins are fully loaded
+add_action( 'init', 'LoginWithAjaxInit' );
+
+?>
