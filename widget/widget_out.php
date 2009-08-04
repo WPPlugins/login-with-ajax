@@ -9,7 +9,7 @@
 	echo $before_widget . $before_title . __('Log In') . $after_title;
 ?>
 	<span id="LoginWithAjax_Status"></span>
-	<form name="LoginWithAjax_Form" id="LoginWithAjax_Form" action="<?php echo site_url('wp-login.php') ?>" method="post">
+	<form name="LoginWithAjax_Form" id="LoginWithAjax_Form" action="<?php echo site_url('wp-login.php', 'login_post') ?>" method="post">
 		<table width='100%' cellspacing="0" cellpadding="0">
 			<tr id="LoginWithAjax_Username">
 				<td class="username_label">

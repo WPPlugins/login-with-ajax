@@ -4,7 +4,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
 Tested up to: 2.8.2
-Stable tag: 1.0
+Stable tag: 1.1
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -20,6 +20,12 @@ Another useful feature (which can be used without the widget) is login and logou
 
 If you find this plugin useful and would like to donate something, all we ask is you please add a link on your site to the plugin page on our blog or digg our plugin page [http://netweblogic.com/wordpress/plugins/login-with-ajax/](http://netweblogic.com/wordpress/plugins/login-with-ajax/) thanks!
 
+== Changelog ==
+
+= 1.1 =
+* Fixed JavaScript for http to https support.
+* Added shortcut tag login_with_ajax()
+
 == Installation ==
 
 1. Upload this plugin to the `/wp-content/plugins/` directory and unzip it, or simply upload the zip file within your wordpress installation.
@@ -28,7 +34,7 @@ If you find this plugin useful and would like to donate something, all we ask is
 
 3. If you want login/logout redirections, go to Settings > Login With Ajax in the admin area and fill out the form.
 
-4. Add the login with ajax widget to your sidebar.
+4. Add the login with ajax widget to your sidebar, or use login_with_ajax() in your template.
 
 5. Happy logging in!
 

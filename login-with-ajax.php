@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 1.0
+Version: 1.1
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -31,10 +31,9 @@ class LoginWithAjax {
 	// Class initialization
 	function LoginWithAjax() {
 		//Make decision on what to display
-		if ( function_exists('register_sidebar_widget') && !isset($_POST["login-with-ajax"]) ){
+		if ( function_exists('register_sidebar_widget') && !isset($_GET["login-with-ajax"]) ){
 			//Enqueue scripts 
-			wp_enqueue_script( "login-with-ajax-form", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/form.js"), array( 'jquery' ) );
-			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery', 'login-with-ajax-form' ) );
+			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery' ) );
 			//Enqueue stylesheets
 			if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){
 				wp_enqueue_style( "login-with-ajax-css", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
@@ -47,14 +46,14 @@ class LoginWithAjax {
 			add_action('wp_logout', array(&$this, 'logoutRedirect'));
 			add_action('wp_login', array(&$this, 'loginRedirect'));	
 								
-		}elseif ( isset($_POST["login-with-ajax"]) ) {
+		}elseif ( isset($_GET["login-with-ajax"]) ) {
 			$this->ajax();
 		}
 	}
 	
 	// Decides what action to take from the ajax request
 	function ajax(){
-		switch ( $_POST["login-with-ajax"] ) {
+		switch ( $_GET["login-with-ajax"] ) {
 			case 'login':
 				//A login has been requested
 				$this->ajaxLogin();
@@ -68,7 +67,13 @@ class LoginWithAjax {
 	
 	//Calls normal login and JSON encodes it
 	function ajaxLogin(){
-		echo json_encode($this->login());
+		$_POST['log'] = $_GET['log'];
+		$_POST['pwd'] = $_GET['pwd'];
+		$return = json_encode($this->login());
+		if( isset($_GET['callback']) ){
+			$return = $_GET['callback']."($return)";
+		}
+		echo $return;
 		exit();
 	}
 	
@@ -137,6 +142,11 @@ class LoginWithAjax {
 function LoginWithAjaxInit(){
 	global $LoginWithAjax; 
 	$LoginWithAjax = new LoginWithAjax();
+}
+
+function login_with_ajax(){
+	global $LoginWithAjax; 
+	$LoginWithAjax->widget(); 
 }
 
 // Start this plugin once all other plugins are fully loaded
