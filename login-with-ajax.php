@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 1.3.1
+Version: 1.11
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -28,24 +28,14 @@ include_once('login-with-ajax-admin.php');
 
 class LoginWithAjax {
 	
-	/**
-	 * If logged in upon instantiation, it is a user object.
-	 * @var WP_User
-	 */
-	var $current_user;
 	// Class initialization
 	function LoginWithAjax() {
-		//Remember the current user, in case there is a logout
-		$this->current_user = wp_get_current_user();
 		//Make decision on what to display
 		if ( function_exists('register_sidebar_widget') && !isset($_GET["login-with-ajax"]) ){
 			//Enqueue scripts 
 			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery' ) );
 			//Enqueue stylesheets
-			locate_template(array("plugins/login-with-ajax/widget_outs.php"), false);
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){
-				wp_enqueue_style( "login-with-ajax-css", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){
+			if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){
 				wp_enqueue_style( "login-with-ajax-css", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
 			}else{
 				wp_enqueue_style( "login-with-ajax-css", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/widget/widget.css") );
@@ -55,35 +45,31 @@ class LoginWithAjax {
 			//Add logout/in redirection
 			add_action('wp_logout', array(&$this, 'logoutRedirect'));
 			add_action('wp_login', array(&$this, 'loginRedirect'));	
-			add_shortcode('login-with-ajax', array(&$this, 'shortcode'));
-			add_shortcode('lwa', array(&$this, 'shortcode'));
+								
 		}elseif ( isset($_GET["login-with-ajax"]) ) {
 			$this->ajax();
 		}
 	}
-	
-	/*
-	 * LOGIN OPERATIONS
-	 */
 	
 	// Decides what action to take from the ajax request
 	function ajax(){
 		switch ( $_GET["login-with-ajax"] ) {
 			case 'login':
 				//A login has been requested
-				$_POST['log'] = $_GET['log'];
-				$_POST['pwd'] = $_GET['pwd'];
-				$return = $this->json_encode($this->login());
-				break;
-			case 'remember':
-				//Remember the password
-				$_POST['user_login'] = $_GET['user_login'];
-				$return = $this->json_encode($this->remember());
+				$this->ajaxLogin();
 				break;
 			default:
-				$return = $this->json_encode(array('result'=>0, 'error'=>'Unknown command requested'));
+				echo json_encode(array('result'=>0, 'error'=>'Unknown command requested'));
+				exit();
 				break;
 		}
+	}
+	
+	//Calls normal login and JSON encodes it
+	function ajaxLogin(){
+		$_POST['log'] = $_GET['log'];
+		$_POST['pwd'] = $_GET['pwd'];
+		$return = json_encode($this->login());
 		if( isset($_GET['callback']) ){
 			$return = $_GET['callback']."($return)";
 		}
@@ -95,22 +81,19 @@ class LoginWithAjax {
 	function login(){
 		$return = array(); //What we send back
 		$loginResult = wp_signon();
-		$user_role = 'null';
+		
 		if ( get_class($loginResult) == 'WP_User' ) {
 			//User login successful
-			/* @var $loginResult WP_User */
-			$return['result'] = true;
-			//Do a redirect if necessary
-			$data = get_option('lwa_data');
-			$user_role = array_shift($loginResult->roles); //Checking for role-based redirects
-			if( isset($data["role_login"][$user_role]) ){
-				$return['redirect'] = $data["role_login"][$user_role];
-			}else if($data['login_redirect'] != ''){
-				$return['redirect'] = $data['login_redirect'];
+			/* @var $result WP_User */
+			if(get_option('login-with-ajax_login-refresh') == 1){
+				//Refresh page - todo
+			}else{
+				//Return true value
+				$return['result'] = true;
 			}
 		} elseif ( get_class($loginResult) == 'WP_Error' ) {
 			//User login failed
-			/* @var $loginResult WP_Error */
+			/* @var $result WP_Error */
 			$return['result'] = false;
 			$return['error'] = $loginResult->get_error_message();
 		} else {
@@ -118,175 +101,52 @@ class LoginWithAjax {
 			$return['result'] = false;
 			$return['error'] = 'An undefined error has ocurred';
 		}
-		//Return the result array with errors etc.
-		return $return;
-	}
-	
-	// Reads ajax login creds via POSt, calls the login script and interprets the result
-	function remember(){
-		$return = array(); //What we send back
-		$result = retrieve_password();
 		
-		if ( $result === true ) {
-			//Password correctly remembered
-			$return['result'] = true;
-		} elseif ( get_class($result) == 'WP_Error' ) {
-			//Something went wrong
-			/* @var $result WP_Error */
-			$return['result'] = false;
-			$return['error'] = $result->get_error_message();
-		} else {
-			//Undefined Error
-			$return['result'] = false;
-			$return['error'] = 'An undefined error has ocurred';
-		}
 		//Return the result array with errors etc.
 		return $return;
 	}
-	
-	function logoutRedirect(){
-		$data = get_option('lwa_data');
-		if( get_class($this->current_user) == "WP_User" ){
-			//Do a redirect if necessary
-			$data = get_option('lwa_data');
-			$user_role = array_shift($this->current_user->roles); //Checking for role-based redirects
-			if( isset($data["role_logout"][$user_role]) ){
-				wp_redirect( $data["role_logout"][$user_role] );
-				exit();
-			}			
-		}
-		if($data['logout_redirect'] != ''){
-			wp_redirect($data['logout_redirect']);
-			exit();
-		}
-	}
-	
-	function loginRedirect(){
-		$data = get_option('lwa_data');
-		$user = wp_get_current_user();
-		if( get_class($user) == "WP_User" ){
-			//Do a redirect if necessary
-			$data = get_option('lwa_data');
-			$user_role = array_shift($user->roles); //Checking for role-based redirects
-			if( isset($data["role_login"][$user_role]) ){
-				wp_redirect( $data["role_login"][$user_role] );
-				exit();
-			}			
-		}		
-		if($data['login_redirect'] != ''){
-			wp_redirect($data['login_redirect']);
-			exit();
-		}
-	}
-	
-	/*
-	 * WIDGET OPERATIONS
-	 */
 
 	// Generate the login template
 	function widget($args = array()) {
-		$defaultAtts = array( "is_widget" => true );
-		$atts = shortcode_atts($defaultAtts, $atts);
 		extract($args);
-		$is_widget = ( $is_widget !== false && $is_widget !== "false" && $is_widget !== '0' && $widget !== 0 );
 		if(is_user_logged_in()){
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget_in.php') ){
-				include(get_stylesheet_directory().'/plugins/login-with-ajax/widget_in.php');
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget_in.php') ){
-				include(get_template_directory().'/plugins/login-with-ajax/widget_in.php');
+			if( file_exists(TEMPLATEPATH.'/plugins/login-with-ajax/widget_in.php') ){
+				include(TEMPLATEPATH.'/plugins/login-with-ajax/widget_in.php');
 			}else{
 				include('widget/widget_in.php');
 			}
 		}else{
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget_out.php') ){
-				include(get_stylesheet_directory().'/plugins/login-with-ajax/widget_out.php');
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget_out.php') ){
-				include(get_template_directory().'/plugins/login-with-ajax/widget_out.php');
+			if( file_exists(TEMPLATEPATH.'/plugins/login-with-ajax/widget_out.php') ){
+				include(TEMPLATEPATH.'/plugins/login-with-ajax/widget_out.php');
 			}else{
 				include('widget/widget_out.php');
 			}
 		}
 	}
 	
-	function shortcode($atts){
-		$defaultAtts = array( "is_widget" => false );
-		$atts = shortcode_atts($defaultAtts, $atts);
-		$this->widget($atts);
-	}
-	
-	/*
-	 * Auxillary Functions
-	 */
-	
-	//PHP4 Safe JSON encoding
-	function json_encode($array){
-		if( !function_exists("json_encode") ){
-			return json_encode($array);
-		}else{
-			return $this->array_to_json($array);
+	function logoutRedirect(){
+		$data = get_option('lwa_data');
+		if( preg_match('/http(s)?:\/\//.+\.[a-zA-Z]{2,3}/',$data['logout_redirect'])){
+			header("Location: {$data['logout_redirect']}");
 		}
 	}
-	//PHP4 Compatible json encoder function
-	function array_to_json($array){
-		//PHP4 Comapatability - This encodes the array into JSON. Thanks go to Andy - http://www.php.net/manual/en/function.json-encode.php#89908
-		if( !is_array( $array ) ){
-	        return false;
-	    }
-	    $associative = count( array_diff( array_keys($array), array_keys( array_keys( $array )) ));
-	    if( $associative ){
-	        $construct = array();
-	        foreach( $array as $key => $value ){
-	            // We first copy each key/value pair into a staging array,
-	            // formatting each key and value properly as we go.
-	            // Format the key:
-	            if( is_numeric($key) ){
-	                $key = "key_$key";
-	            }
-	            $key = "'".addslashes($key)."'";
-	            // Format the value:
-	            if( is_array( $value )){
-	                $value = array_to_json( $value );
-	            }else if( is_bool($value) ) {
-	            	$value = ($value) ? "true" : "false";
-	            }else if( !is_numeric( $value ) || is_string( $value ) ){
-	                $value = "'".addslashes($value)."'";
-	            }
-	            // Add to staging array:
-	            $construct[] = "$key: $value";
-	        }
-	        // Then we collapse the staging array into the JSON form:
-	        $result = "{ " . implode( ", ", $construct ) . " }";
-	    } else { // If the array is a vector (not associative):
-	        $construct = array();
-	        foreach( $array as $value ){
-	            // Format the value:
-	            if( is_array( $value )){
-	                $value = array_to_json( $value );
-	            } else if( !is_numeric( $value ) || is_string( $value ) ){
-	                $value = "'".addslashes($value)."'";
-	            }
-	            // Add to staging array:
-	            $construct[] = $value;
-	        }
-	        // Then we collapse the staging array into the JSON form:
-	        $result = "[ " . implode( ", ", $construct ) . " ]";
-	    }		
-	    return $result;
+	
+	function loginRedirect(){
+		$data = get_option('lwa_data');
+		if( preg_match('/http(s)?:\/\//.+\.[a-zA-Z]{2,3}/',$data['login_redirect'])){
+			header("Location: {$data['login_redirect']}");
+		}		
 	}
 }
 
-//Instantiate the plugin
 function LoginWithAjaxInit(){
 	global $LoginWithAjax; 
 	$LoginWithAjax = new LoginWithAjax();
 }
 
-//Template Tag
-function login_with_ajax($atts){
-	global $LoginWithAjax;
-	$pairs = array( 'is_widget' => false );
-	$atts = shortcode_parse_atts($atts);
-	$LoginWithAjax->widget(shortcode_atts($pairs, $atts));
+function login_with_ajax(){
+	global $LoginWithAjax; 
+	$LoginWithAjax->widget(); 
 }
 
 // Start this plugin once all other plugins are fully loaded

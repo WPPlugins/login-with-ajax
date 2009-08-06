@@ -1,8 +1,8 @@
-#LoginWithAjax { margin-bottom:10px; position:relative; font-size:1em; }
-#LoginWithAjax td { padding-top:7px; vertical-align:top; }
+#login-with-ajax { margin-bottom:10px; position:relative; font-size:1em; }
+#login-with-ajax td { padding-top:7px; vertical-align:top; }
 
 /*Logged out CSS*/
-#LoginWithAjax .password_label, #LoginWithAjax .username_label { padding-right:10px; vertical-align:middle; }
+#login-with-ajax .password_label, #login-with-ajax .username_label { padding-right:10px; vertical-align:middle; }
 #LoginWithAjax_Password input, #LoginWithAjax_Username input { width:97%; }
 
 #LoginWithAjax_Loading { position:absolute; width:100%; height:100%; background:#FFFFFF url(loading.gif) 50% 50% no-repeat; left:0px; top:0px; opacity:0.8; filter:alpha(opacity=80)}
@@ -13,8 +13,3 @@
 
 /*Logged In CSS*/
 #LoginWithAjax_Avatar { width:60px; }
-
-/*Forgotten password*/
-#LoginWithAjax_Remember { margin-top:5px; display:none; }
-#LoginWithAjax_Remember p { padding: 0px 0px 3px 0px }
-#LoginWithAjax_Remember .forgot-pass-email input { width:97%; padding:2px; color:#666; }

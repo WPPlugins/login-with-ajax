@@ -7,16 +7,12 @@
 ?>
 <?php
 	global $current_user;
-	if( $is_widget ){
-		echo $before_widget . $before_title . __( 'Hi ' ) . ucwords($current_user->display_name) . $after_title;
-	}
+	echo $before_widget . $before_title . __( 'Hi '. ucwords($current_user->display_name) ) . $after_title;
 ?>
-<div id="LoginWithAjax">
 	<?php 
 		global $current_user;
 		global $wpmu_version;
 		get_currentuserinfo();
-		$lwa_data = get_option('lwa_data');
 	?>
 	<table cellpadding="0" cellspacing="0" width="100%">
 		<tr>
@@ -29,13 +25,7 @@
 			</td>
 			<td id="LoginWithAjax_Title">
 				<?php
-					//Admin URL
-					if ( $lwa_data['admin_link'] == '1' ) {
-						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?= strtolower(__('Profile')) ?></a><br/>
-						<?php
-					}
-					//Logout URL
+					/* Always add a log out list item to the end of the navigation */
 					if ( function_exists( 'wp_logout_url' ) ) {
 						?>
 						<a id="wp-logout" href="<?= wp_logout_url( site_url() ) ?>"><?= strtolower(__( 'Log Out' )) ?></a>
@@ -44,7 +34,7 @@
 						?>
 						<a id="wp-logout" href="<?= site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?= strtolower(__( 'Log Out' )) ?></a>
 						<?php
-					}
+					}				
 				?>
 				<?php
 					if( !empty($wpmu_version) ) { 
@@ -57,7 +47,7 @@
 							}
 						}
 						?>
-						 | <a href="<?php bloginfo('siteurl') ?>/wp_admin/">blog admin</a>
+						 | <a href="/wp-admin/">blog admin</a>
 						<?php
 					}
 				?>
@@ -87,9 +77,6 @@
 		?>
 	</div>
 	<?php endif; ?>
-</div>
 <?php
-	if( $is_widget ){
-		echo $after_widget;
-	}
+	echo $after_widget;
 ?>
