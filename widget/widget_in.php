@@ -13,6 +13,7 @@
 		global $current_user;
 		global $wpmu_version;
 		get_currentuserinfo();
+		$lwa_data = get_option('lwa_data');
 	?>
 	<table cellpadding="0" cellspacing="0" width="100%">
 		<tr>
@@ -25,7 +26,13 @@
 			</td>
 			<td id="LoginWithAjax_Title">
 				<?php
-					/* Always add a log out list item to the end of the navigation */
+					//Admin URL
+					if ( $lwa_data['admin_link'] == '1' ) {
+						?>
+						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?= strtolower(__('Profile')) ?></a><br/>
+						<?php
+					}
+					//Logout URL
 					if ( function_exists( 'wp_logout_url' ) ) {
 						?>
 						<a id="wp-logout" href="<?= wp_logout_url( site_url() ) ?>"><?= strtolower(__( 'Log Out' )) ?></a>
@@ -34,7 +41,7 @@
 						?>
 						<a id="wp-logout" href="<?= site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?= strtolower(__( 'Log Out' )) ?></a>
 						<?php
-					}				
+					}
 				?>
 				<?php
 					if( !empty($wpmu_version) ) { 

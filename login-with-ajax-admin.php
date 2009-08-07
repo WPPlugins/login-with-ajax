@@ -77,6 +77,16 @@ class LWA{
 								<i>If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)</i> 
 							</td>
 						</tr>
+						<tr valign="top">
+							<td scope="row">
+								<label>Show profile link to wp-admin?</label>
+							</td>
+							<td>
+								<input type="checkbox" name="lwa_admin_link" value='1' <?= ($lwa_data['admin_link'] == '1') ? 'checked="checked"':'' ?> />
+								<br/>
+								<i>Checking this will show a link to their wp-admin profile in the sidebar widget when the user is logged in.</i>
+							</td>
+						</tr>
 					</tbody>
 					<tfoot>
 						<tr valign="top">
