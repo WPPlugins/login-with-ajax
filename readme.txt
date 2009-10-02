@@ -4,7 +4,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
 Tested up to: 2.8.4
-Stable tag: 1.3
+Stable tag: 1.3.1
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -52,6 +52,9 @@ If you customized the widget, two small changes were made to the default templat
 * Added redirect capability based on user roles
 * Fixed template locating to handle child themes
 * Added Shortcode
+
+= 1.3.1 =
+* Small bugfix on admin page if newly installed. Changes also made to the 1.3 tag.
 
 
 == Installation ==
