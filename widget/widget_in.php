@@ -7,8 +7,11 @@
 ?>
 <?php
 	global $current_user;
-	echo $before_widget . $before_title . __( 'Hi '. ucwords($current_user->display_name) ) . $after_title;
+	if( $is_widget ){
+		echo $before_widget . $before_title . __( 'Hi ' ) . ucwords($current_user->display_name) . $after_title;
+	}
 ?>
+<div id="LoginWithAjax">
 	<?php 
 		global $current_user;
 		global $wpmu_version;
@@ -54,7 +57,7 @@
 							}
 						}
 						?>
-						 | <a href="/wp-admin/">blog admin</a>
+						 | <a href="<?php bloginfo('siteurl') ?>/wp_admin/">blog admin</a>
 						<?php
 					}
 				?>
@@ -84,6 +87,9 @@
 		?>
 	</div>
 	<?php endif; ?>
+</div>
 <?php
-	echo $after_widget;
+	if( $is_widget ){
+		echo $after_widget;
+	}
 ?>
