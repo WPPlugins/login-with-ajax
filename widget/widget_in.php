@@ -7,8 +7,11 @@
 ?>
 <?php
 	global $current_user;
-	echo $before_widget . $before_title . __( 'Hi '. ucwords($current_user->display_name) ) . $after_title;
+	if( $is_widget ){
+		echo $before_widget . $before_title . __( 'Hi ' ) . ucwords($current_user->display_name) . $after_title;
+	}
 ?>
+<div id="LoginWithAjax">
 	<?php 
 		global $current_user;
 		global $wpmu_version;
@@ -25,16 +28,22 @@
 			</td>
 			<td id="LoginWithAjax_Title">
 				<?php
-					/* Always add a log out list item to the end of the navigation */
+					//Admin URL
+					if ( $lwa_data['profile_link'] == '1' ) {
+						?>
+						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?= strtolower(__('Profile')) ?></a><br/>
+						<?php
+					}
+					//Logout URL
 					if ( function_exists( 'wp_logout_url' ) ) {
 						?>
-						<a id="wp-logout" href="<?= wp_logout_url( site_url() ) ?>"><?= strtolower(__( 'Log Out' )) ?></a>
+						<a id="wp-logout" href="<?= wp_logout_url( site_url() ) ?>"><?= strtolower(__( 'Log Out' )) ?></a><br />
 						<?
 					} else {
 						?>
-						<a id="wp-logout" href="<?= site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?= strtolower(__( 'Log Out' )) ?></a>
+						<a id="wp-logout" href="<?= site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?= strtolower(__( 'Log Out' )) ?></a><br />
 						<?php
-					}				
+					}
 				?>
 				<?php
 					if( !empty($wpmu_version) ) { 
@@ -42,12 +51,12 @@
 						foreach($bp->bp_nav as $nav_item){
 							if($nav_item['css_id'] == 'settings'){
 								?>
-								 | <a href="<?= $nav_item['link'] ?>"><?= strtolower($nav_item['name']) ?></a>
+								 <a href="<?= $nav_item['link'] ?>"><?= strtolower($nav_item['name']) ?></a>
 								<?
 							}
 						}
 						?>
-						 | <a href="/wp-admin/">blog admin</a>
+						<a href="<?php bloginfo('siteurl') ?>/wp_admin/">blog admin</a>
 						<?php
 					}
 				?>
@@ -77,6 +86,9 @@
 		?>
 	</div>
 	<?php endif; ?>
+</div>
 <?php
-	echo $after_widget;
+	if( $is_widget ){
+		echo $after_widget;
+	}
 ?>

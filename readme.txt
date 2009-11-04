@@ -1,30 +1,64 @@
 === Login With Ajax ===
-
 Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
-Tested up to: 2.8.2
-Stable tag: 1.11
+Tested up to: 2.8.5
+Stable tag: 2.0
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
 == Description ==
 
-For sites that need user logins and would like to avoid the normal wordpress login, this plugin adds the capability of placing a login widget in the sidebar with smooth AJAX login effects.
+Login With Ajax is for sites that need user logins and would like to avoid the normal wordpress login, this plugin adds the capability of placing a login widget in the sidebar with smooth AJAX login effects.
 
-Compatible with Wordpress, Wordpress MU and BuddyPress. Will work with forced SSL logins.
+Some of the features:
 
-This plugin allows full customization of your widget html by allowing you to create template files within your theme folder.
+* Login without refreshing your screen using AJAX calls.
+* Password retrieval now available within the widget.
+* Compatible with Wordpress, Wordpress MU and BuddyPress.
+* Will work with forced SSL logins.
+* Customizable, upgrade-safe widgets.
+* Redirect users to custom URLs on Login and Logout
+* Redirect users with different roles to custom URLs
+* shortcode and template tags available
+* Fallback mechanism, will still work on javascript-disabled browsers
+* Widget specific option to show link to profile page
 
-Another useful feature (which can be used without the widget) is login and logout redirects, so you control where the user is taken upon login and logout.
+If you have any problems with the plugins, please visit our [http://netweblogic.com/forums/](support forums) for further information and provide some feedback first, we may be able to help. It's considered rude to just give low ratings and nothing reason for doing so.
 
-If you find this plugin useful and would like to donate something, all we ask is you please add a link on your site to the plugin page on our blog or digg our plugin page [http://netweblogic.com/wordpress/plugins/login-with-ajax/](http://netweblogic.com/wordpress/plugins/login-with-ajax/) thanks!
+If you find this plugin useful and would like to say thanks, a link, digg, or some other form of recognition to the plugin page on our blog would be appreciated.
 
 == Changelog ==
 
 = 1.1 =
-* Fixed JavaScript for http to https support.
+* Fixed JavaScript for http to https support
 * Added shortcut tag login_with_ajax()
+
+= 1.11 =
+* Fixed regular expression issue
+
+= 1.2 =
+* Fixed redirection issue
+* Added link to wp-admin profile page when logged in to default widget template
+
+= 1.3 =
+* Fixed widget template $before_widget... variables being used with shorttag and template tag functions
+* Added JSON encoding compatability for PHP4
+* Fixed bad link for non root hosted sites in template
+* Added forgot password widget
+* Added redirect capability based on user roles
+* Fixed template locating to handle child themes
+* Added Shortcode
+
+= 1.3.1 =
+* Small bugfix on admin page if newly installed. Changes also made to the 1.3 tag
+
+= 2.0 =
+* Made plugin widget available as multiple instances (using new 2.8 Widget API)
+* Profile login link now controllable at widget level
+* Fixed bug where shortcode only appears at beginning of posts
+* Other Small Bug fixes
+
 
 == Installation ==
 
@@ -40,12 +74,23 @@ If you find this plugin useful and would like to donate something, all we ask is
 
 == Notes ==
 
+You can use the shortcode [login-with-ajax] or [lwa] and template tag login_with_ajax() with these options :
+
+* is_widget='true'|'false' - By default it's set to false, if true it uses the $before_widget/$after_widget variables.
+* profile_link='true'|'false' - By default it's set to false, if true, a profile link to wp-admin appears.
+
 When creating customized themes for your widget, there are a few points to consider:
 
-* Start by copying the files in the /yourpluginpath/login-with-ajax/widget/ folder to /yourthemepath/plugins/login-with-ajax/
-* If you want to customize the login-with-ajax.js javascript, you can also copy that into the same folder above.
-* Unless you change the javascript, make sure you wrap your widget with an element with id="login-with-ajax". If you use the $before_widget ... variables, this should be done automatically.
+* Start by copying the contents /yourpluginpath/login-with-ajax/widget/ to /yourthemepath/plugins/login-with-ajax/
+* If you have a child theme, you can place the customizations in the child or parent folder (you should probably want to put it in the child folder).
+* If you want to customize the login-with-ajax.js javascript, you can also copy that into the same folder above (/yourthemepath/plugins/login-with-ajax/).
+* Unless you change the javascript, make sure you wrap your widget with an element with id="login-with-ajax" or "LoginWithAjax". If you use the $before_widget ... variables, this should be done automatically depending on your theme. I recommend you just wrap a div with id="LoginWithAjax" for fuller compatability across themes.
 * To force SSL, see [http://codex.wordpress.org/Administration_Over_SSL]("this page"). The plugin will automatically detect the wordpress settings.
+
+= Important information if upgrading from 1.2 and you have a customized widget =
+
+If you customized the widget, two small changes were made to the default login and logout templates which you should copy over if you'd like the remember password feature to work. The change requires that you add the ID attribute "LoginWithAjax_Links_Remember" to the remember password link. Also, you need to copy the new element and contents of the <form> below the first one with the ID "LoginWithAjax_Remember" and ensure you don't have another element with that ID in your template. Sorry, first and last time that will happen :)
+
 
 == Screenshots ==
 
@@ -61,4 +106,10 @@ When creating customized themes for your widget, there are a few points to consi
 
 == Frequently Asked Questions ==
 
-None yet!
+= How do I use SSL with this plugin? =
+Yes, see the notes section.
+
+= Do you have a shortcode or template tag? =
+Yes, see the notes section.
+
+For further questions and answers (or to submit one yourself) go to our [http://netweblogic.com/forums/](support forums). 
