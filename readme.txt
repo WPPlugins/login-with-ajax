@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
 Tested up to: 2.8.5
-Stable tag: 2.0
+Stable tag: 2.0.1
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -27,38 +27,6 @@ Some of the features:
 If you have any problems with the plugins, please visit our [http://netweblogic.com/forums/](support forums) for further information and provide some feedback first, we may be able to help. It's considered rude to just give low ratings and nothing reason for doing so.
 
 If you find this plugin useful and would like to say thanks, a link, digg, or some other form of recognition to the plugin page on our blog would be appreciated.
-
-== Changelog ==
-
-= 1.1 =
-* Fixed JavaScript for http to https support
-* Added shortcut tag login_with_ajax()
-
-= 1.11 =
-* Fixed regular expression issue
-
-= 1.2 =
-* Fixed redirection issue
-* Added link to wp-admin profile page when logged in to default widget template
-
-= 1.3 =
-* Fixed widget template $before_widget... variables being used with shorttag and template tag functions
-* Added JSON encoding compatability for PHP4
-* Fixed bad link for non root hosted sites in template
-* Added forgot password widget
-* Added redirect capability based on user roles
-* Fixed template locating to handle child themes
-* Added Shortcode
-
-= 1.3.1 =
-* Small bugfix on admin page if newly installed. Changes also made to the 1.3 tag
-
-= 2.0 =
-* Made plugin widget available as multiple instances (using new 2.8 Widget API)
-* Profile login link now controllable at widget level
-* Fixed bug where shortcode only appears at beginning of posts
-* Other Small Bug fixes
-
 
 == Installation ==
 
@@ -113,3 +81,39 @@ Yes, see the notes section.
 Yes, see the notes section.
 
 For further questions and answers (or to submit one yourself) go to our [http://netweblogic.com/forums/](support forums). 
+
+
+== Changelog ==
+
+= 1.1 =
+* Fixed JavaScript for http to https support
+* Added shortcut tag login_with_ajax()
+
+= 1.11 =
+* Fixed regular expression issue
+
+= 1.2 =
+* Fixed redirection issue
+* Added link to wp-admin profile page when logged in to default widget template
+
+= 1.3 =
+* Fixed widget template $before_widget... variables being used with shorttag and template tag functions
+* Added JSON encoding compatability for PHP4
+* Fixed bad link for non root hosted sites in template
+* Added forgot password widget
+* Added redirect capability based on user roles
+* Fixed template locating to handle child themes
+* Added Shortcode
+
+= 1.3.1 =
+* Small bugfix on admin page if newly installed. Changes also made to the 1.3 tag
+
+= 2.0 =
+* Made plugin widget available as multiple instances (using new 2.8 Widget API)
+* Profile login link now controllable at widget level
+* Fixed bug where shortcode only appears at beginning of posts
+* Other Small Bug fixes
+
+= 2.0.1 =
+* Removed unnecessary locate_template call in admin class initialization.
+* Resynching SVN with trunk.

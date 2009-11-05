@@ -17,10 +17,25 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 // Class initialization
-class LWA{
+class LoginWithAjaxAdmin{
 	// action function for above hook
-	function LWA() {
+	function LoginWithAjaxAdmin() {
+		add_action ( 'admin_menu', array ( &$this, 'menus' ) );
+	}
+	
+	function menus(){
 		$page = add_options_page('Login With Ajax', 'Login With Ajax', 8, 'login-with-ajax', array(&$this,'options'));
+		add_action('admin_head-'.$page, array(&$this,'options_head'));
+	}
+	
+	function options_head(){
+		?>
+		<style type="text/css">
+			.nwl-plugin table { width:100%; }
+			.nwl-plugin table .col { width:100px; }
+			.nwl-plugin table input.wide { width:100%; padding:2px; }
+		</style>
+		<?php
 	}
 	
 	function options() {
@@ -60,88 +75,104 @@ class LWA{
 			$lwa_data = get_option('lwa_data');	
 		}
 		?>
-		<div class="wrap">
+		<div class="wrap nwl-plugin">
 			<h2>Login With Ajax</h2>
-			<p>If you have any suggestions, come over to our plugin page and leave a comment. It may just happen!</p>
 			<form method="post" action="<?php echo str_replace( '%7E', '~', $_SERVER['REQUEST_URI']); ?>">
-				<table class="form-table">
-					<tbody id="lwa-body">
-						<tr valign="top">
-							<td scope="row">
-								<label>Global Login Redirect</label>
-							</td>
-							<td>
-								<input type="text" name="lwa_login_redirect" value='<?= $lwa_data['login_redirect'] ?>' />
-								<br/>
-								<i>If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)</i> 
-							</td>
-						</tr>
-						<tr valign="top">
-							<td scope="row">
-								<label>Global Logout Redirect</label>
-							</td>
-							<td>
-								<input type="text" name="lwa_logout_redirect" value='<?= $lwa_data['logout_redirect'] ?>' />
-								<br/>
-								<i>If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)</i> 
-							</td>
-						</tr>
-						<tr valign="top">
-							<td scope="row">
-								<label>Role-Based Custom Login Redirects</label>
-							</td>
-							<td>
-								<i>If you would like a specific user role to be redirected to a custom URL upon login, place it here (blank value will default to the global redirect)</i>
-								<table>
-								<?php 
-								//Taken from /wp-admin/includes/template.php Line 2715  
-								$editable_roles = get_editable_roles();		
-								foreach( $editable_roles as $role => $details ) {
-									?>
-									<tr>
-										<td><?php echo translate_user_role($details['name']) ?></td>
-										<td><input type='text' name='lwa_role_login_<?php echo esc_attr($role) ?>' value="<?php echo $lwa_data['role_login'][$role] ?>" /></td>
-									</tr>
-									<?php
-								}
-								?>
-								</table>
-							</td>
-						</tr>
-						<tr valign="top">
-							<td scope="row">
-								<label>Role-Based Custom Logout Redirects</label>
-							</td>
-							<td>
-								<i>If you would like a specific user role to be redirected to a custom URL upon logout, place it here (blank value will default to the global redirect)</i>
-								<table>
-								<?php 
-								//Taken from /wp-admin/includes/template.php Line 2715  
-								$editable_roles = get_editable_roles();		
-								foreach( $editable_roles as $role => $details ) {
-									?>
-									<tr>
-										<td><?php echo translate_user_role($details['name']) ?></td>
-										<td><input type='text' name='lwa_role_logout_<?php echo esc_attr($role) ?>' value="<?php echo $lwa_data['role_logout'][$role] ?>" /></td>
-									</tr>
-									<?php
-								}
-								?>
-								</table>
-							</td>
-						</tr>
-					</tbody>
-					<tfoot>
-						<tr valign="top">
-							<td colspan="2">	
-								<input type="hidden" name="lwasubmitted" value="1" />
-								<p class="submit">
-									<input type="submit" class="button-primary" value="<?php _e('Save Changes') ?>" />
-								</p>							
-							</td>
-						</tr>
-					</tfoot>
-				</table>
+			<div id="poststuff" class="metabox-holder has-right-sidebar">
+				<div id="side-info-column" class="inner-sidebar">
+					<div id="categorydiv" class="postbox ">
+						<div class="handlediv" title="Click to toggle"></div>
+						<h3 class="hndle">Plugin Information</h3>
+						<div class="inside">
+							<p>This plugin was developed by <a href="http://twitter.com/marcussykes">Marcus Sykes</a> @ <a href="http://netweblogic.com">NetWebLogic</a></p>
+							<p>Please visit <a href="http://netweblogic.com/forums/">our forum</a> for plugin support.</p>
+						</div>
+					</div>
+				</div>
+				<div id="post-body">
+					<div id="post-body-content">
+						<p>If you have any suggestions, come over to our plugin page and leave a comment. It may just happen!</p>
+						<table class="form-table">
+							<tbody id="lwa-body">
+								<tr valign="top">
+									<td scope="row">
+										<label>Global Login Redirect</label>
+									</td>
+									<td>
+										<input type="text" name="lwa_login_redirect" value='<?= $lwa_data['login_redirect'] ?>' class='wide' />
+										<i>If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)</i> 
+									</td>
+								</tr>
+								<tr valign="top">
+									<td scope="row">
+										<label>Global Logout Redirect</label>
+									</td>
+									<td>
+										<input type="text" name="lwa_logout_redirect" value='<?= $lwa_data['logout_redirect'] ?>' class='wide' />
+										<i>If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)</i> 
+									</td>
+								</tr>
+								<tr valign="top">
+									<td scope="row">
+										<label>Role-Based Custom Login Redirects</label>
+									</td>
+									<td>
+										<i>If you would like a specific user role to be redirected to a custom URL upon login, place it here (blank value will default to the global redirect)</i>
+										<table>
+										<?php 
+										//Taken from /wp-admin/includes/template.php Line 2715  
+										$editable_roles = get_editable_roles();		
+										foreach( $editable_roles as $role => $details ) {
+											$role_login = ( is_array($lwa_data['role_login']) && array_key_exists($role, $lwa_data['role_login']) ) ? $lwa_data['role_login'][$role]:''
+											?>
+											<tr>
+												<td class="col"><?php echo translate_user_role($details['name']) ?></td>
+												<td><input type='text' class='wide' name='lwa_role_login_<?php echo esc_attr($role) ?>' value="<?php echo $role_login ?>" /></td>
+											</tr>
+											<?php
+										}
+										?>
+										</table>
+									</td>
+								</tr>
+								<tr valign="top">
+									<td scope="row">
+										<label>Role-Based Custom Logout Redirects</label>
+									</td>
+									<td>
+										<i>If you would like a specific user role to be redirected to a custom URL upon logout, place it here (blank value will default to the global redirect)</i>
+										<table>
+										<?php 
+										//Taken from /wp-admin/includes/template.php Line 2715  
+										$editable_roles = get_editable_roles();		
+										foreach( $editable_roles as $role => $details ) {
+											$role_logout = ( is_array($lwa_data['role_logout']) && array_key_exists($role, $lwa_data['role_logout']) ) ? $lwa_data['role_logout'][$role]:''
+											?>
+											<tr>
+												<td class='col'><?php echo translate_user_role($details['name']) ?></td>
+												<td><input type='text' class='wide' name='lwa_role_logout_<?php echo esc_attr($role) ?>' value="<?php echo $role_logout ?>" /></td>
+											</tr>
+											<?php
+										}
+										?>
+										</table>
+									</td>
+								</tr>
+							</tbody>
+							<tfoot>
+								<tr valign="top">
+									<td colspan="2">	
+										<input type="hidden" name="lwasubmitted" value="1" />
+										<p class="submit">
+											<input type="submit" class="button-primary" value="<?php _e('Save Changes') ?>" />
+										</p>							
+									</td>
+								</tr>
+							</tfoot>
+						</table>
+					</div>
+				</div>
+			</div>
 			</form>
 		</div>
 		<?php
@@ -150,9 +181,9 @@ class LWA{
 
 function LoginWithAjaxAdminInit(){
 	global $LoginWithAjaxAdmin; 
-	$LoginWithAjaxAdmin = new LWA();
+	$LoginWithAjaxAdmin = new LoginWithAjaxAdmin();
 }
 
 // Start this plugin once all other plugins are fully loaded
-add_action( 'admin_menu', 'LoginWithAjaxAdminInit' );
+add_action( 'init', 'LoginWithAjaxAdminInit' );
 ?>

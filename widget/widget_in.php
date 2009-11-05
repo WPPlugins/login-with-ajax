@@ -31,30 +31,22 @@
 					//Admin URL
 					if ( $lwa_data['profile_link'] == '1' ) {
 						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?= strtolower(__('Profile')) ?></a><br/>
+						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
 						<?php
 					}
 					//Logout URL
 					if ( function_exists( 'wp_logout_url' ) ) {
 						?>
-						<a id="wp-logout" href="<?= wp_logout_url( site_url() ) ?>"><?= strtolower(__( 'Log Out' )) ?></a><br />
+						<a id="wp-logout" href="<?php echo wp_logout_url( site_url() ) ?>"><?php echo strtolower(__( 'Log Out' )) ?></a><br />
 						<?
 					} else {
 						?>
-						<a id="wp-logout" href="<?= site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?= strtolower(__( 'Log Out' )) ?></a><br />
+						<a id="wp-logout" href="<?php echo site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?php echo strtolower(__( 'Log Out' )) ?></a><br />
 						<?php
 					}
 				?>
 				<?php
-					if( !empty($wpmu_version) ) { 
-						global $bp;
-						foreach($bp->bp_nav as $nav_item){
-							if($nav_item['css_id'] == 'settings'){
-								?>
-								 <a href="<?= $nav_item['link'] ?>"><?= strtolower($nav_item['name']) ?></a>
-								<?
-							}
-						}
+					if( !empty($wpmu_version) ) {
 						?>
 						<a href="<?php bloginfo('siteurl') ?>/wp_admin/">blog admin</a>
 						<?php
@@ -63,29 +55,6 @@
 			</td>
 		</tr>
 	</table>
-	<?php if ( !empty($wpmu_version) ) : ?>
-	<div id="LoginWithAjax_Notifications">
-		<?php
-			$notifications = bp_core_get_notifications_for_user( $bp->loggedin_user->id );
-		?>
-		<h4>Notifications <?php echo ( count($notifications) > 0 && $notifications != false ) ? "(".count($notifications).")" : "" ?></h4>
-		<?php				
-			echo '<ul>';
-			if ( $notifications ) { ?>
-				<?php $counter = 0; ?>
-				<?php for ( $i = 0; $i < count($notifications); $i++ ) { ?>
-					<?php $alt = ( 0 == $counter % 2 ) ? ' class="alt"' : ''; ?>
-					<li<?php echo $alt ?>><?php echo $notifications[$i] ?></li>
-					<?php $counter++; ?>
-				<?php } ?>
-			<?php } else { ?>
-				<li><?php _e( 'No new notifications.', 'buddypress' ); ?></li>
-			<?php
-			}
-			echo '</ul>';
-		?>
-	</div>
-	<?php endif; ?>
 </div>
 <?php
 	if( $is_widget ){

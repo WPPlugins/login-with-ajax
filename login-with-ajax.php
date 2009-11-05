@@ -4,11 +4,11 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 2.0
+Version: 2.0.1
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
-Copyright (C) 2008 NetWebLogic LLC
+Copyright (C) 2009 NetWebLogic LLC
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -24,9 +24,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-include_once('login-with-ajax-admin.php');
-include_once('login-with-ajax-widget.php');
-
 class LoginWithAjax {
 	
 	/**
@@ -34,6 +31,7 @@ class LoginWithAjax {
 	 * @var WP_User
 	 */
 	var $current_user;
+	
 	// Class initialization
 	function LoginWithAjax() {
 		//Remember the current user, in case there is a logout
@@ -43,7 +41,6 @@ class LoginWithAjax {
 			//Enqueue scripts 
 			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery' ) );
 			//Enqueue stylesheets
-			locate_template(array("plugins/login-with-ajax/widget_outs.php"), false);
 			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){
 				wp_enqueue_style( "login-with-ajax-css", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
 			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){
@@ -52,7 +49,6 @@ class LoginWithAjax {
 				wp_enqueue_style( "login-with-ajax-css", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/widget/widget.css") );
 			}
 			//Register widget
-			//register_sidebar_widget('Login With Ajax', array(&$this, 'widget'));
 			register_widget("LoginWithAjaxWidget");
 			//Add logout/in redirection
 			add_action('wp_logout', array(&$this, 'logoutRedirect'));
@@ -218,7 +214,9 @@ class LoginWithAjax {
 	function shortcode($atts){
 		$defaults = array( 'is_widget' => false, 'profile_link' => false );
 		$atts = shortcode_atts($defaults, $atts);
+		ob_start();
 		$this->widget(array(), $atts );
+		return ob_get_clean();
 	}
 	
 	/*
@@ -281,12 +279,12 @@ class LoginWithAjax {
 	    return $result;
 	}
 }
-
-//Instantiate the plugin
-function LoginWithAjaxInit(){
-	global $LoginWithAjax; 
-	$LoginWithAjax = new LoginWithAjax();
+//Include admin file if needed
+if(is_admin()){
+	include_once('login-with-ajax-admin.php');
 }
+//Includes
+include_once('login-with-ajax-widget.php');
 
 //Template Tag
 function login_with_ajax($atts = ''){
@@ -296,6 +294,5 @@ function login_with_ajax($atts = ''){
 }
 
 // Start this plugin once all other plugins are fully loaded
-add_action( 'widgets_init', 'LoginWithAjaxInit' );
-
+add_action( 'widgets_init', create_function( '', 'global $LoginWithAjax; $LoginWithAjax = new LoginWithAjax();' ) );
 ?>
