@@ -48,7 +48,7 @@
 				<?php
 					if( !empty($wpmu_version) ) {
 						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp_admin/">blog admin</a>
+						<a href="<?php bloginfo('siteurl') ?>/wp-admin/">blog admin</a>
 						<?php
 					}
 				?>
