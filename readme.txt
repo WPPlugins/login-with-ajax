@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
 Tested up to: 2.8.6
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -24,7 +24,7 @@ Some of the features:
 * Fallback mechanism, will still work on javascript-disabled browsers
 * Widget specific option to show link to profile page
 
-If you have any problems with the plugins, please visit our [http://netweblogic.com/forums/](support forums) for further information and provide some feedback first, we may be able to help. It's considered rude to just give low ratings and nothing reason for doing so.
+If you have any problems with the plugins, please visit our [support forums](http://netweblogic.com/forums/) for further information and provide some feedback first, we may be able to help. It's considered rude to just give low ratings and nothing reason for doing so.
 
 If you find this plugin useful and would like to say thanks, a link, digg, or some other form of recognition to the plugin page on our blog would be appreciated.
 
@@ -53,7 +53,7 @@ When creating customized themes for your widget, there are a few points to consi
 * If you have a child theme, you can place the customizations in the child or parent folder (you should probably want to put it in the child folder).
 * If you want to customize the login-with-ajax.js javascript, you can also copy that into the same folder above (/yourthemepath/plugins/login-with-ajax/).
 * Unless you change the javascript, make sure you wrap your widget with an element with id="login-with-ajax" or "LoginWithAjax". If you use the $before_widget ... variables, this should be done automatically depending on your theme. I recommend you just wrap a div with id="LoginWithAjax" for fuller compatability across themes.
-* To force SSL, see [http://codex.wordpress.org/Administration_Over_SSL]("this page"). The plugin will automatically detect the wordpress settings.
+* To force SSL, see [this page](http://codex.wordpress.org/Administration_Over_SSL). The plugin will automatically detect the wordpress settings.
 
 = Important information if upgrading from 1.2 and you have a customized widget =
 
@@ -80,7 +80,7 @@ Yes, see the notes section.
 = Do you have a shortcode or template tag? =
 Yes, see the notes section.
 
-For further questions and answers (or to submit one yourself) go to our [http://netweblogic.com/forums/](support forums). 
+For further questions and answers (or to submit one yourself) go to our [support forums](http://netweblogic.com/forums/). 
 
 
 == Changelog ==
@@ -123,3 +123,6 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 = 2.0.3 =
 * Fixed login_with_ajax function so it echoes correctly.
+
+= 2.0.3 =
+* Changed short opening tag

@@ -99,7 +99,7 @@ class LoginWithAjaxAdmin{
 										<label>Global Login Redirect</label>
 									</td>
 									<td>
-										<input type="text" name="lwa_login_redirect" value='<?= $lwa_data['login_redirect'] ?>' class='wide' />
+										<input type="text" name="lwa_login_redirect" value='<?php echo $lwa_data['login_redirect'] ?>' class='wide' />
 										<i>If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)</i> 
 									</td>
 								</tr>
@@ -108,7 +108,7 @@ class LoginWithAjaxAdmin{
 										<label>Global Logout Redirect</label>
 									</td>
 									<td>
-										<input type="text" name="lwa_logout_redirect" value='<?= $lwa_data['logout_redirect'] ?>' class='wide' />
+										<input type="text" name="lwa_logout_redirect" value='<?php echo $lwa_data['logout_redirect'] ?>' class='wide' />
 										<i>If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)</i> 
 									</td>
 								</tr>
