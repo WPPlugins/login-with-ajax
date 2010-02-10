@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 2.0.3
+Version: 2.1
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -39,7 +39,13 @@ class LoginWithAjax {
 		//Make decision on what to display
 		if ( function_exists('register_widget') && !isset($_GET["login-with-ajax"]) ){
 			//Enqueue scripts 
-			wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery' ) );
+			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){
+				wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){
+				wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+			}else{
+				wp_enqueue_script( "login-with-ajax", path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) )."/login-with-ajax.js"), array( 'jquery' ) );
+			}
 			//Enqueue stylesheets
 			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){
 				wp_enqueue_style( "login-with-ajax-css", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
@@ -94,7 +100,7 @@ class LoginWithAjax {
 		$return = array(); //What we send back
 		$loginResult = wp_signon();
 		$user_role = 'null';
-		if ( get_class($loginResult) == 'WP_User' ) {
+		if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
 			//User login successful
 			/* @var $loginResult WP_User */
 			$return['result'] = true;
@@ -106,7 +112,7 @@ class LoginWithAjax {
 			}else if($data['login_redirect'] != ''){
 				$return['redirect'] = $data['login_redirect'];
 			}
-		} elseif ( get_class($loginResult) == 'WP_Error' ) {
+		} elseif ( strtolower(get_class($loginResult)) == 'wp_error' ) {
 			//User login failed
 			/* @var $loginResult WP_Error */
 			$return['result'] = false;
@@ -114,7 +120,7 @@ class LoginWithAjax {
 		} else {
 			//Undefined Error
 			$return['result'] = false;
-			$return['error'] = 'An undefined error has ocurred';
+			$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
 		}
 		//Return the result array with errors etc.
 		return $return;
@@ -128,7 +134,7 @@ class LoginWithAjax {
 		if ( $result === true ) {
 			//Password correctly remembered
 			$return['result'] = true;
-		} elseif ( get_class($result) == 'WP_Error' ) {
+		} elseif ( strtolower(get_class($result)) == 'wp_error' ) {
 			//Something went wrong
 			/* @var $result WP_Error */
 			$return['result'] = false;
@@ -136,7 +142,7 @@ class LoginWithAjax {
 		} else {
 			//Undefined Error
 			$return['result'] = false;
-			$return['error'] = 'An undefined error has ocurred';
+			$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
 		}
 		//Return the result array with errors etc.
 		return $return;
@@ -144,7 +150,7 @@ class LoginWithAjax {
 	
 	function logoutRedirect(){
 		$data = get_option('lwa_data');
-		if( get_class($this->current_user) == "WP_User" ){
+		if( strtolower(get_class($this->current_user)) == "wp_user" ){
 			//Do a redirect if necessary
 			$data = get_option('lwa_data');
 			$user_role = array_shift($this->current_user->roles); //Checking for role-based redirects
@@ -162,7 +168,7 @@ class LoginWithAjax {
 	function loginRedirect(){
 		$data = get_option('lwa_data');
 		$user = wp_get_current_user();
-		if( get_class($user) == "WP_User" ){
+		if( strtolower(get_class($user)) == "wp_user" ){
 			//Do a redirect if necessary
 			$data = get_option('lwa_data');
 			$user_role = array_shift($user->roles); //Checking for role-based redirects
@@ -279,6 +285,9 @@ class LoginWithAjax {
 	    return $result;
 	}
 }
+//Add translation
+load_plugin_textdomain('login-with-ajax', "/wp-content/plugins/login-with-ajax/langs/");  
+
 //Include admin file if needed
 if(is_admin()){
 	include_once('login-with-ajax-admin.php');

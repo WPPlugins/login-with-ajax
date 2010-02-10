@@ -71,19 +71,19 @@
             <table width='100%' cellspacing="0" cellpadding="0">
                 <tr>
                     <td>
-                        <strong><?php echo __("Forgotten Password") ?></strong>         
+                        <strong><?php echo __("Forgotten Password", 'login-with-ajax'); ?></strong>         
                     </td>
                 </tr>
                 <tr>
                     <td class="forgot-pass-email">  
-                        <?php $msg = __("Enter username or email"); ?>
+                        <?php $msg = __("Enter username or email", 'login-with-ajax'); ?>
                         <input type="text" name="user_login" id="lwa_user_remember" value="<?php echo $msg ?>" onfocus="if(this.value == '<?php echo $msg ?>'){this.value = '';}" onblur="if(this.value == ''){this.value = '<?php echo $msg ?>'}" />   
                     </td>
                 </tr>
                 <tr>
                     <td>
-                        <input type="submit" value="<?php echo __("Get New Password") ?>" />
-                        <a href="#" id="LoginWithAjax_Links_Remember_Cancel">Cancel</a>
+                        <input type="submit" value="<?php echo __("Get New Password", 'login-with-ajax'); ?>" />
+                          <a href="#" id="LoginWithAjax_Links_Remember_Cancel"><?php _e("Cancel"); ?></a>
                         <input type="hidden" name="login-with-ajax" value="remember" />         
                     </td>
                 </tr>

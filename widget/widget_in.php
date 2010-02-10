@@ -8,7 +8,7 @@
 <?php
 	global $current_user;
 	if( $is_widget ){
-		echo $before_widget . $before_title . __( 'Hi ' ) . ucwords($current_user->display_name) . $after_title;
+		echo $before_widget . $before_title . __( 'Hi', 'login-with-ajax' ) . ucwords($current_user->display_name) . $after_title;
 	}
 ?>
 <div id="LoginWithAjax">
@@ -48,7 +48,7 @@
 				<?php
 					if( !empty($wpmu_version) ) {
 						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp-admin/">blog admin</a>
+						<a href="<?php bloginfo('siteurl') ?>/wp-admin/"><?php _e("blog admin", 'loginwithajax'); ?></a>
 						<?php
 					}
 				?>

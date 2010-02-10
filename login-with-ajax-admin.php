@@ -64,11 +64,11 @@ class LoginWithAjaxAdmin{
 				}
 				update_option('lwa_data', $lwa_data);
 				?>
-				<div class="updated"><p><strong><?php _e('Options saved.'); ?></strong></p></div>
+				<div class="updated"><p><strong><?php _e('Changes saved.'); ?></strong></p></div>
 				<?php
 			}else{
 				?>
-				<div class="error"><p><strong><?php _e('There were issues when saving your settings. Please try again.'); ?></strong></p></div>
+				<div class="error"><p><strong><?php _e('There were issues when saving your settings. Please try again.', 'login-with-ajax'); ?></strong></p></div>
 				<?php				
 			}
 		}else{
@@ -91,33 +91,34 @@ class LoginWithAjaxAdmin{
 				</div>
 				<div id="post-body">
 					<div id="post-body-content">
+	                    <p class="updated">Calling all translators! If you'd like to translate this plugin, the language files are in the langs folder. Please email any translations to wp.plugins@netweblogic.com and we'll incorporate it into the plugin.</p>
 						<p>If you have any suggestions, come over to our plugin page and leave a comment. It may just happen!</p>
 						<table class="form-table">
 							<tbody id="lwa-body">
 								<tr valign="top">
 									<td scope="row">
-										<label>Global Login Redirect</label>
+										<label><?php _e("Global Login Redirect", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
 										<input type="text" name="lwa_login_redirect" value='<?php echo $lwa_data['login_redirect'] ?>' class='wide' />
-										<i>If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)</i> 
+										<i><?php _e("If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i> 
 									</td>
 								</tr>
 								<tr valign="top">
 									<td scope="row">
-										<label>Global Logout Redirect</label>
+										<label><?php _e("Global Logout Redirect", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
 										<input type="text" name="lwa_logout_redirect" value='<?php echo $lwa_data['logout_redirect'] ?>' class='wide' />
-										<i>If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)</i> 
+										<i><?php _e("If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i> 
 									</td>
 								</tr>
 								<tr valign="top">
 									<td scope="row">
-										<label>Role-Based Custom Login Redirects</label>
+										<label><?php _e("Role-Based Custom Login Redirects", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<i>If you would like a specific user role to be redirected to a custom URL upon login, place it here (blank value will default to the global redirect)</i>
+										<i><?php _e("If you would like a specific user role to be redirected to a custom URL upon login, place it here (blank value will default to the global redirect)", 'login-with-ajax'); ?></i>
 										<table>
 										<?php 
 										//Taken from /wp-admin/includes/template.php Line 2715  
@@ -137,10 +138,10 @@ class LoginWithAjaxAdmin{
 								</tr>
 								<tr valign="top">
 									<td scope="row">
-										<label>Role-Based Custom Logout Redirects</label>
+										<label><?php _e("Role-Based Custom Logout Redirects", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<i>If you would like a specific user role to be redirected to a custom URL upon logout, place it here (blank value will default to the global redirect)</i>
+										<i><?php _e("If you would like a specific user role to be redirected to a custom URL upon logout, place it here (blank value will default to the global redirect)", 'login-with-ajax'); ?></i>
 										<table>
 										<?php 
 										//Taken from /wp-admin/includes/template.php Line 2715  
