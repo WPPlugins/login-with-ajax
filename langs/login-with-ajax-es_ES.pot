@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Login With Ajax 2.0.4\n"
 "Report-Msgid-Bugs-To: http://wordpress.org/tag/login-with-ajax\n"
 "POT-Creation-Date: 2010-02-10 13:35+0000\n"
-"PO-Revision-Date: 2010-02-10 14:43+0100\n"
+"PO-Revision-Date: 2010-02-16 20:24+0100\n"
 "Last-Translator: Marcus Sykes <marcus@netweblogic.com>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -66,6 +66,10 @@ msgstr "Widget de Login con capacidad de AJAX"
 #: login-with-ajax-widget.php:25
 msgid "Show profile link?"
 msgstr "Mostrar enlace al perfil de usario?"
+
+#: login-with-ajax.php:107
+msgid "Login Successful, redirecting..."
+msgstr "Contraseña correcto, espere un momento..."
 
 #: login-with-ajax.php:126
 #: login-with-ajax.php:148

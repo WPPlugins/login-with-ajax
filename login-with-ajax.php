@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 2.1
+Version: 2.1.1
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -104,6 +104,7 @@ class LoginWithAjax {
 			//User login successful
 			/* @var $loginResult WP_User */
 			$return['result'] = true;
+			$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
 			//Do a redirect if necessary
 			$data = get_option('lwa_data');
 			$user_role = array_shift($loginResult->roles); //Checking for role-based redirects

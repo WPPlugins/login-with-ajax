@@ -69,6 +69,10 @@ msgstr ""
 msgid "Show profile link?"
 msgstr ""
 
+#: login-with-ajax.php:107
+msgid "Login Successful, redirecting..."
+msgstr ""
+
 #: login-with-ajax.php:126
 #: login-with-ajax.php:148
 msgid "An undefined error has ocurred"

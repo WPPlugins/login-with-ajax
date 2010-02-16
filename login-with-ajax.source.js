@@ -12,18 +12,18 @@ jQuery(document).ready( function($) {
 		//Sort out url
 		url = $('#LoginWithAjax_Form').attr('action');
 		url += (url.match(/\?/) != null) ? '&callback=?' : '?callback=?' ;
-		url += "&log="+$("#lwa_user_login").attr('value');
-		url += "&pwd="+$("#lwa_user_pass").attr('value');
+		url += "&log="+encodeURIComponent($("#lwa_user_login")).attr('value');
+		url += "&pwd="+encodeURIComponent($("#lwa_user_pass")).attr('value');
 		url += "&login-with-ajax=login";
 		$.getJSON( url , function(data, status){
 			$('#LoginWithAjax_Loading').remove();
 			if( data.result === true || data.result === false ){
-				if(data.result == '1'){
+				if(data.result === true){
 					//Login Successful
 					if( $('#LoginWithAjax_Status').length > 0 ){
-						$('#LoginWithAjax_Status').attr('class','confirm').html("Login Successful, redirecting...");
+						$('#LoginWithAjax_Status').attr('class','confirm').html(data.message);
 					}else{
-						$('<span id="LoginWithAjax_Status" class="confirm">Login Successful, redirecting...</span>').prependTo('#login-with-ajax');
+						$('<span id="LoginWithAjax_Status" class="confirm">'+data.message+'</span>').prependTo('#login-with-ajax');
 					}
 					if(data.redirect == null){
 						window.location.reload();
