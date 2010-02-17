@@ -12,8 +12,8 @@ jQuery(document).ready( function($) {
 		//Sort out url
 		url = $('#LoginWithAjax_Form').attr('action');
 		url += (url.match(/\?/) != null) ? '&callback=?' : '?callback=?' ;
-		url += "&log="+encodeURIComponent($("#lwa_user_login")).attr('value');
-		url += "&pwd="+encodeURIComponent($("#lwa_user_pass")).attr('value');
+		url += "&log="+encodeURIComponent($("#lwa_user_login").attr('value'));
+		url += "&pwd="+encodeURIComponent($("#lwa_user_pass").attr('value'));
 		url += "&login-with-ajax=login";
 		$.getJSON( url , function(data, status){
 			$('#LoginWithAjax_Loading').remove();
@@ -70,9 +70,9 @@ jQuery(document).ready( function($) {
 				if(data.result == '1'){
 					//Successful
 					if( $('#LoginWithAjax_Status').length > 0 ){
-						$('#LoginWithAjax_Status').attr('class','confirm').html("We have sent you an email");
+						$('#LoginWithAjax_Status').attr('class','confirm').html(data.message);
 					}else{
-						$('<span id="LoginWithAjax_Status" class="confirm">We have sent you an email</span>').prependTo('#login-with-ajax');
+						$('<span id="LoginWithAjax_Status" class="confirm">'+data.message+'</span>').prependTo('#login-with-ajax');
 					}
 				}else{
 					//Failed

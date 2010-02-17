@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Login With Ajax 2.0.4\n"
 "Report-Msgid-Bugs-To: http://wordpress.org/tag/login-with-ajax\n"
 "POT-Creation-Date: 2010-02-10 13:35+0000\n"
-"PO-Revision-Date: 2010-02-16 20:24+0100\n"
+"PO-Revision-Date: 2010-02-17 14:29+0100\n"
 "Last-Translator: Marcus Sykes <marcus@netweblogic.com>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -75,6 +75,10 @@ msgstr "Contraseña correcto, espere un momento..."
 #: login-with-ajax.php:148
 msgid "An undefined error has ocurred"
 msgstr "A occurido un error"
+
+#: login-with-ajax.php:138
+msgid "We have sent you an email"
+msgstr "Le hemos mandado un email"
 
 #: widget/widget_in.php:11
 msgid "Hi"

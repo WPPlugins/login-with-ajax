@@ -78,6 +78,10 @@ msgstr ""
 msgid "An undefined error has ocurred"
 msgstr ""
 
+#: login-with-ajax.php:138
+msgid "We have sent you an email"
+msgstr ""
+
 #: widget/widget_in.php:11
 msgid "Hi"
 msgstr ""
