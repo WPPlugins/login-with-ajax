@@ -8,7 +8,7 @@
 <?php
 	global $current_user;
 	if( $is_widget ){
-		echo $before_widget . $before_title . __( 'Hi', 'login-with-ajax' ) . ucwords($current_user->display_name) . $after_title;
+		echo $before_widget . $before_title . __( 'Hi', 'login-with-ajax' ) . " " . ucwords($current_user->display_name) . $after_title;
 	}
 ?>
 <div id="LoginWithAjax">

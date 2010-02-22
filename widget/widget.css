@@ -1,5 +1,5 @@
 #LoginWithAjax { margin-bottom:10px; position:relative; font-size:1em; }
-#LoginWithAjax td { padding-top:7px; vertical-align:top; }
+#LoginWithAjax td { padding-top:7px; vertical-align:top; background-color:#fff; }
 
 /*Logged out CSS*/
 #LoginWithAjax .password_label, #LoginWithAjax .username_label { padding-right:10px; vertical-align:middle; }
