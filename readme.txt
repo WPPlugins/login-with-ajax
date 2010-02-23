@@ -2,8 +2,8 @@
 Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
-Tested up to: 2.9.1
-Stable tag: 2.1.3
+Tested up to: 2.9.2
+Stable tag: 2.1.4
 
 Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -154,4 +154,8 @@ For further questions and answers (or to submit one yourself) go to our [http://
 = 2.1.3 =
 * Added Italian Translations
 * Added space in widget after "Hi" when logged in.
+* CSS compatability with themes improvement.
+
+= 2.1.4 =
+* Added Chinese Translations
 * CSS compatability with themes improvement.
