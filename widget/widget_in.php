@@ -20,10 +20,10 @@
 	<table cellpadding="0" cellspacing="0" width="100%">
 		<tr>
 			<td class="avatar" id="LoginWithAjax_Avatar">
-				<?php if ( function_exists('bp_loggedinuser_avatar_thumbnail') ) : ?>
-					<?php bp_loggedinuser_avatar_thumbnail() ?>
+				<?php if ( function_exists('bp_displayed_user_avatar') ) : ?>
+					<?php bp_displayed_user_avatar() ?>
 				<?php else: ?>
-					<?php echo get_avatar( $current_user->user_email, $size = '50' );  ?>
+					<?php echo get_avatar( $current_user->ID, $size = '50' );  ?>
 				<?php endif; ?>		
 			</td>
 			<td id="LoginWithAjax_Title">

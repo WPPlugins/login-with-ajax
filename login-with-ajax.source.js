@@ -14,6 +14,7 @@ jQuery(document).ready( function($) {
 		url += (url.match(/\?/) != null) ? '&callback=?' : '?callback=?' ;
 		url += "&log="+encodeURIComponent($("#lwa_user_login").attr('value'));
 		url += "&pwd="+encodeURIComponent($("#lwa_user_pass").attr('value'));
+		url += "&rememberme="+encodeURIComponent($("#lwa_rememberme").attr('value'));
 		url += "&login-with-ajax=login";
 		$.getJSON( url , function(data, status){
 			$('#LoginWithAjax_Loading').remove();

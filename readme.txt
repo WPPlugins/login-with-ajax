@@ -2,10 +2,10 @@
 Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.7
-Tested up to: 2.9.2
-Stable tag: 2.1.4
+Tested up to: 3.0
+Stable tag: 2.1.5
 
-Add smooth ajax during login, avoid screen refreshes and choose where users get redirected to upon login/logout. Supports SSL, MU, and BuddyPress.
+Add smooth ajax login effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
 == Description ==
 
@@ -39,6 +39,10 @@ Here's a list of currently translated languages. Translations that have been sub
 * German - Linus Metzler
 * Chinese - Simon Lau
 * Italian - Marco aka teethgrinder
+* Romanian - Gabriel Berzescu
+* Danish - Christian B.
+* Dutch - Sjors Spoorendonk
+* Brazilian - Humberto S. Ribeiro, Diogo Goncalves, Fabiano Arruda
 
 == Installation ==
 
@@ -67,20 +71,20 @@ When creating customized themes for your widget, there are a few points to consi
 * Unless you change the javascript, make sure you wrap your widget with an element with id="login-with-ajax" or "LoginWithAjax". If you use the $before_widget ... variables, this should be done automatically depending on your theme. I recommend you just wrap a div with id="LoginWithAjax" for fuller compatability across themes.
 * To force SSL, see [http://codex.wordpress.org/Administration_Over_SSL]("this page"). The plugin will automatically detect the wordpress settings.
 
-= Important information if upgrading from 1.2 and you have a customized widget =
+= Important information if upgrading from 1.2 and you have a customized ajax login widget =
 
 If you customized the widget, two small changes were made to the default login and logout templates which you should copy over if you'd like the remember password feature to work. The change requires that you add the ID attribute "LoginWithAjax_Links_Remember" to the remember password link. Also, you need to copy the new element and contents of the <form> below the first one with the ID "LoginWithAjax_Remember" and ensure you don't have another element with that ID in your template. Sorry, first and last time that will happen :)
 
 
 == Screenshots ==
 
-1. Add a login widget to your sidebars. Widget html is fully customizable and upgrade safe since they go in your theme files.
+1. Add a  fully customizable login widget to your sidebars.
 
-2. Smoothen the login process via ajax, avoid screen refreshes on login failures.
+2. Smoothen the process via ajax login, avoid screen refreshes on failures.
 
 3. If your login is unsuccessful, user gets notified without loading a new page!
 
-4. Customizable login/logout redirection settings. Control where users get directed to after login or logout (applicable to normal wp-login pages too).
+4. Customizable login/logout redirection settings.
 
 5. Choose what your users see once logged in.
 
@@ -105,12 +109,12 @@ For further questions and answers (or to submit one yourself) go to our [http://
 * Fixed regular expression issue
 
 = 1.2 =
-* Fixed redirection issue
+* Fixed ajax login redirection issue
 * Added link to wp-admin profile page when logged in to default widget template
 
 = 1.3 =
 * Fixed widget template $before_widget... variables being used with shorttag and template tag functions
-* Added JSON encoding compatability for PHP4
+* Added JSON ajax login encoding compatability for PHP4
 * Fixed bad link for non root hosted sites in template
 * Added forgot password widget
 * Added redirect capability based on user roles
@@ -122,7 +126,7 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 = 2.0 =
 * Made plugin widget available as multiple instances (using new 2.8 Widget API)
-* Profile login link now controllable at widget level
+* Profile ajax login link now controllable at widget level
 * Fixed bug where shortcode only appears at beginning of posts
 * Other Small Bug fixes
 
@@ -159,3 +163,7 @@ For further questions and answers (or to submit one yourself) go to our [http://
 = 2.1.4 =
 * Added Chinese Translations
 * CSS compatability with themes improvement.
+
+= 2.1.5 =
+* Changed logged in widget to fix avatar display issue for both BuddyPress and WP. (Using ID instead of email for get_avatar and changed depreciated BP function).
+* Added Danish Translation
