@@ -1,9 +1,9 @@
 === Login With Ajax ===
 Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
-Requires at least: 2.7
+Requires at least: 2.8
 Tested up to: 3.0
-Stable tag: 2.1.5
+Stable tag: 2.2
 
 Add smooth ajax login effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -13,7 +13,7 @@ Login With Ajax is for sites that need user logins and would like to avoid the n
 
 Some of the features:
 
-* Login without refreshing your screen using AJAX calls.
+* AJAX Login without refreshing your screen.
 * Password retrieval now available within the widget.
 * Compatible with Wordpress, Wordpress MU and BuddyPress.
 * Will work with forced SSL logins.
@@ -34,15 +34,17 @@ If you find this plugin useful and would like to say thanks, a link, digg, or so
 Here's a list of currently translated languages. Translations that have been submitted are greatly appreciated and hopefully make this plugin a better one. If you'd like to contribute, please have a look at the POT file in the langs folder and send us your translations.
 
 * Finnish - Jaakko Kangosjärvi
-* Russian - Виталий Капля
+* Russian - Виталий Капля - [http://dropbydrop.org.ua/]
 * French - Geoffroy Deleury
 * German - Linus Metzler
-* Chinese - Simon Lau
+* Chinese - Simon Lau - [http://fashion-bop.com]
 * Italian - Marco aka teethgrinder
 * Romanian - Gabriel Berzescu
 * Danish - Christian B.
 * Dutch - Sjors Spoorendonk
 * Brazilian - Humberto S. Ribeiro, Diogo Goncalves, Fabiano Arruda
+* Turkish - Mesut Soylu
+* Polish - Ryszard Rysz
 
 == Installation ==
 
@@ -101,45 +103,6 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 == Changelog ==
 
-= 1.1 =
-* Fixed JavaScript for http to https support
-* Added shortcut tag login_with_ajax()
-
-= 1.11 =
-* Fixed regular expression issue
-
-= 1.2 =
-* Fixed ajax login redirection issue
-* Added link to wp-admin profile page when logged in to default widget template
-
-= 1.3 =
-* Fixed widget template $before_widget... variables being used with shorttag and template tag functions
-* Added JSON ajax login encoding compatability for PHP4
-* Fixed bad link for non root hosted sites in template
-* Added forgot password widget
-* Added redirect capability based on user roles
-* Fixed template locating to handle child themes
-* Added Shortcode
-
-= 1.3.1 =
-* Small bugfix on admin page if newly installed. Changes also made to the 1.3 tag
-
-= 2.0 =
-* Made plugin widget available as multiple instances (using new 2.8 Widget API)
-* Profile ajax login link now controllable at widget level
-* Fixed bug where shortcode only appears at beginning of posts
-* Other Small Bug fixes
-
-= 2.0.1 =
-* Removed unnecessary locate_template call in admin class initialization.
-* Resynching SVN with trunk.
-
-= 2.0.2 =
-* Fixed bad link to profile in default widget_in.php template
-
-= 2.0.3 =
-* Fixed login_with_ajax function so it echoes correctly.
-
 = 2.1 =
 * Added translation POT files.
 * Spanish translation (quick/poor attempt on my part, just to get things going)
@@ -167,3 +130,11 @@ For further questions and answers (or to submit one yourself) go to our [http://
 = 2.1.5 =
 * Changed logged in widget to fix avatar display issue for both BuddyPress and WP. (Using ID instead of email for get_avatar and changed depreciated BP function).
 * Added Danish Translation
+
+= 2.2 (stable - [http://downloads.wordpress.org/plugin/login-with-ajax.zip] ) =
+* Added Turkish and Brazilian Translation
+* Fixed buddypress avatar not showing when logged in
+* Removed capitalization of username in logged in widget
+* Fixed all other known bugs
+* Added placeholders for redirects (e.g. %USERNAME% for username when logged in)
+* Added seamless login, screen doesn't refresh upon successful login.

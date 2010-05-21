@@ -39,8 +39,9 @@ class LoginWithAjaxAdmin{
 	}
 	
 	function options() {
+		global $LoginWithAjax;
 		add_option('lwa_data');
-		$lwa_data = array();
+		$lwa_data = array();	
 		
 		if( is_admin() and $_POST['lwasubmitted']==1 ){
 			//Build the array of options here
@@ -97,11 +98,39 @@ class LoginWithAjaxAdmin{
 							<tbody id="lwa-body">
 								<tr valign="top">
 									<td scope="row">
+										<label><?php _e("Default Template", 'login-with-ajax'); ?></label>
+									</td>
+									<td>
+										<select name="lwa_template"  style="margin:0px; padding:0px; width:auto;">
+						            		<option value=""><?php _e("default", 'login-with-ajax'); ?></option>
+						            		<?php foreach( array_keys($LoginWithAjax->templates) as $template ): ?>
+						            		<option <?php echo ($lwa_data['template'] == $template) ? 'selected="selected"':""; ?>><?php echo $template ?></option>
+						            		<?php endforeach; ?>
+						            	</select>
+										<br />
+										<i><?php _e("Choose the default theme you'd like to use. This can be overriden in the widget, shortcode and template tags.", 'login-with-ajax'); ?></i>
+										<i><?php _e("Further documentation for this feature coming soon...", 'login-with-ajax'); ?></i>
+									</td>
+								</tr>
+								<tr valign="top">
+									<td scope="row">
+										<label><?php _e("Disable refresh upon login?", 'login-with-ajax'); ?></label>
+									</td>
+									<td>
+										<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_no_login_refresh" value='1' class='wide' <?php echo ( $lwa_data['no_login_refresh'] == '1' ) ? 'checked="checked"':''; ?> />
+										<br />
+										<i><?php _e("If the user logs in and you check the button above, only the login widget will update itself without refreshing the page. Not a good idea if your site shows different content to users once logged in, as a refresh would be needed.", 'login-with-ajax'); ?></i> 
+										<i><?php _e("<strong>Experimental and not fully tested!</strong> please test and report any bugs on our forum.", 'login-with-ajax'); ?></i>
+									</td>
+								</tr>
+								<tr valign="top">
+									<td scope="row">
 										<label><?php _e("Global Login Redirect", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
 										<input type="text" name="lwa_login_redirect" value='<?php echo $lwa_data['login_redirect'] ?>' class='wide' />
-										<i><?php _e("If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i> 
+										<i><?php _e("If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i>
+										<br/><i><strong><?php _e("New!", 'login-with-ajax'); ?></strong> <?php _e("Use %USERNAME% and it will be replaced with the username of person logging in.", 'login-with-ajax'); ?></i> 
 									</td>
 								</tr>
 								<tr valign="top">
@@ -110,7 +139,8 @@ class LoginWithAjaxAdmin{
 									</td>
 									<td>
 										<input type="text" name="lwa_logout_redirect" value='<?php echo $lwa_data['logout_redirect'] ?>' class='wide' />
-										<i><?php _e("If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i> 
+										<i><?php _e("If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i>
+										<br /><i><strong><?php _e("New!", 'login-with-ajax'); ?></strong> <?php _e("Enter %LASTURL% to send the user back to the page they were previously on.", 'login-with-ajax'); ?></i> 
 									</td>
 								</tr>
 								<tr valign="top">

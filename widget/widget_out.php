@@ -7,10 +7,10 @@
 ?>
 <?php
 	if( $is_widget ){
-		echo $before_widget . $before_title . __('Log In') . $after_title;
+		echo $before_widget . $before_title . '<span id="LoginWithAjax_Title">' . __('Log In') . '</span>' . $after_title;
 	}
 ?>
-	<div id="LoginWithAjax">
+	<div id="LoginWithAjax" class="default"><?php //ID must be here, and if this is a template, class name should be that of template directory ?>
         <span id="LoginWithAjax_Status"></span>
         <form name="LoginWithAjax_Form" id="LoginWithAjax_Form" action="<?php echo site_url('wp-login.php', 'login_post') ?>" method="post">
             <table width='100%' cellspacing="0" cellpadding="0">
@@ -43,23 +43,17 @@
                         <a id="LoginWithAjax_Links_Remember" href="<?php echo site_url('wp-login.php?action=lostpassword', 'login') ?>" title="<?php _e('Password Lost and Found') ?>"><?php _e('Lost your password?') ?></a>
                         <?php
                             //Signup Links
-                            if ( get_option('users_can_register')/*&& get_option('login-with-ajax_register')=='1'*/ ) {
+                            if ( get_option('users_can_register') ) {
                                 echo "<br />";  
-                                // MU FIX
-                                global $wpmu_version;
-                                if (empty($wpmu_version)) {
-                                    ?>
-                                    <a href="<?php echo site_url('wp-login.php?action=register', 'login') ?>"><?php _e('Register') ?></a>
-                                    <?php 
+                                if ( function_exists('bp_get_signup_page') ) { //Buddypress
+                                	$register_link = bp_get_signup_page();
+                                }elseif ( file_exists( ABSPATH."/wp-signup.php" ) ) { //MU + WP3
+                                    $register_link = site_url('wp-signup.php', 'login');
                                 } else {
-                                    ?>
-                                    <a href="<?php echo site_url('wp-signup.php', 'login') ?>"><?php _e('Register') ?></a>
-                                    <?php 
+                                    $register_link = site_url('wp-login.php?action=register', 'login');
                                 }
-                            } elseif ( true/*&& get_option('login-with-ajax_register')=='1'*/ && function_exists('bp_signup_page') ){
-                                echo "<br />";
                                 ?>
-                                <a href="<?php echo bp_signup_page() ?>" title="<?php _e( 'Sign Up' ) ?>" rel="nofollow" /><?php _e( 'Sign Up' ) ?></a>
+                                <a href="<?php echo $register_link ?>"><?php _e('Register') ?></a>
                                 <?php
                             }
                         ?>

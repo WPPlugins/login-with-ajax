@@ -14,16 +14,28 @@ class LoginWithAjaxWidget extends WP_Widget {
 
     /** @see WP_Widget::update */
     function update($new_instance, $old_instance) {				
-        return $new_instance;
+        if($new_instance['template'] == ''){
+        	unset($new_instance['template']);
+        }
+    	return $new_instance;
     }
 
     /** @see WP_Widget::form */
-    function form($instance) {				
-        $profile_link = $instance['profile_link'];
+    function form($instance) {
+    	global $LoginWithAjax;
         ?>
             <p>
             	<label for="<?php echo $this->get_field_id('profile_link'); ?>"><?php _e('Show profile link?', 'login-with-ajax'); ?> </label>
-                <input id="<?php echo $this->get_field_id('profile_link'); ?>" name="<?php echo $this->get_field_name('profile_link'); ?>" type="checkbox" value="1" <?php echo ($profile_link) ? 'checked="checked"':""; ?> />
+                <input id="<?php echo $this->get_field_id('profile_link'); ?>" name="<?php echo $this->get_field_name('profile_link'); ?>" type="checkbox" value="1" <?php echo ($instance['profile_link']) ? 'checked="checked"':""; ?> />
+			</p>
+            <p>
+            	<label for="<?php echo $this->get_field_id('template'); ?>"><?php _e('Template', 'login-with-ajax'); ?> </label>
+            	<select id="<?php echo $this->get_field_id('template'); ?>" name="<?php echo $this->get_field_name('template'); ?>" >
+            		<option value=""><?php _e("default", 'login-with-ajax'); ?></option>
+            		<?php foreach( array_keys($LoginWithAjax->templates) as $template ): ?>
+            		<option <?php echo ($instance['template'] == $template) ? 'selected="selected"':""; ?>><?php echo $template ?></option>
+            		<?php endforeach; ?>
+            	</select>
 			</p>
         <?php 
     }

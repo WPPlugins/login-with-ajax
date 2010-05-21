@@ -1,14 +1,9 @@
 jQuery(document).ready( function($) {
  	//Oh well... I guess we have to use jQuery ... if you are a javascript developer, consider MooTools if you have a choice, it's great!
-	//I'm biased, but form functionality already comes prepacked with MooTools :) 	
- 	$('#LoginWithAjax_Form').submit(function(event){
+	$('#LoginWithAjax_Form').submit(function(event){
 		//Stop event, add loading pic...
 		event.preventDefault();
-		if( $('#LoginWithAjax').length > 0 ){
-			$('<div class="LoginWithAjax_Loading" id="LoginWithAjax_Loading"></div>').prependTo('#LoginWithAjax');
-		}else{
-			$('<div class="LoginWithAjax_Loading" id="LoginWithAjax_Loading"></div>').prependTo('#login-with-ajax');
-		}
+		$('<div class="LoginWithAjax_Loading" id="LoginWithAjax_Loading"></div>').prependTo('#LoginWithAjax');
 		//Sort out url
 		url = $('#LoginWithAjax_Form').attr('action');
 		url += (url.match(/\?/) != null) ? '&callback=?' : '?callback=?' ;
@@ -26,10 +21,17 @@ jQuery(document).ready( function($) {
 					}else{
 						$('<span id="LoginWithAjax_Status" class="confirm">'+data.message+'</span>').prependTo('#login-with-ajax');
 					}
-					if(data.redirect == null){
-						window.location.reload();
+					if( data.widget != null ){
+						$.get( data.widget, function(widget_result) {
+							$('#LoginWithAjax').replaceWith(widget_result);
+							$('#LoginWithAjax_Title').replaceWith($('#LoginWithAjax_Title_Substitute').text());
+						});
 					}else{
-						window.location = data.redirect;
+						if(data.redirect == null){
+							window.location.reload();
+						}else{
+							window.location = data.redirect;
+						}
 					}
 				}else{
 					//Login Failed
@@ -59,7 +61,7 @@ jQuery(document).ready( function($) {
  	$('#LoginWithAjax_Remember').submit(function(event){
 		//Stop event, add loading pic...
 		event.preventDefault();
-		$('<div id="LoginWithAjax_Loading"></div>').prependTo('#LoginWithAjax');
+		$('<div class="LoginWithAjax_Loading" id="LoginWithAjax_Loading"></div>').prependTo('#LoginWithAjax');
 		//Sort out url
 		url = $('#LoginWithAjax_Remember').attr('action');
 		url += (url.match(/\?/) != null) ? '&callback=?' : '?callback=?' ;

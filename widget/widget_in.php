@@ -8,7 +8,10 @@
 <?php
 	global $current_user;
 	if( $is_widget ){
-		echo $before_widget . $before_title . __( 'Hi', 'login-with-ajax' ) . " " . ucwords($current_user->display_name) . $after_title;
+		echo $before_widget . $before_title . '<span id="LoginWithAjax_Title">' . __( 'Hi', 'login-with-ajax' ) . " " . $current_user->display_name  . '</span>' . $after_title;
+	}else{
+		//If you want the AJAX login widget to work without refreshing the screen upon login, this is needed for the widget title to update.
+		echo '<span id="LoginWithAjax_Title_Substitute" style="display:none">' . __( 'Hi', 'login-with-ajax' ) . " " . $current_user->display_name  . '</span>';
 	}
 ?>
 <div id="LoginWithAjax">
@@ -20,35 +23,24 @@
 	<table cellpadding="0" cellspacing="0" width="100%">
 		<tr>
 			<td class="avatar" id="LoginWithAjax_Avatar">
-				<?php if ( function_exists('bp_displayed_user_avatar') ) : ?>
-					<?php bp_displayed_user_avatar() ?>
-				<?php else: ?>
-					<?php echo get_avatar( $current_user->ID, $size = '50' );  ?>
-				<?php endif; ?>		
+				<?php echo get_avatar( $current_user->ID, $size = '50' );  ?>
 			</td>
 			<td id="LoginWithAjax_Title">
 				<?php
 					//Admin URL
 					if ( $lwa_data['profile_link'] == '1' ) {
 						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
+						<a href="<?php bloginfo('wpurl') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
 						<?php
 					}
 					//Logout URL
-					if ( function_exists( 'wp_logout_url' ) ) {
-						?>
-						<a id="wp-logout" href="<?php echo wp_logout_url( site_url() ) ?>"><?php echo strtolower(__( 'Log Out' )) ?></a><br />
-						<?
-					} else {
-						?>
-						<a id="wp-logout" href="<?php echo site_url() . '/wp-login.php?action=logout&amp;redirect_to=' . site_url() ?>"><?php echo strtolower(__( 'Log Out' )) ?></a><br />
-						<?php
-					}
-				?>
-				<?php
+					?>
+					<a id="wp-logout" href="<?php echo wp_logout_url() ?>"><?php echo strtolower(__( 'Log Out' )) ?></a><br />
+					<?
+					//Blog Admin
 					if( !empty($wpmu_version) ) {
 						?>
-						<a href="<?php bloginfo('siteurl') ?>/wp-admin/"><?php _e("blog admin", 'loginwithajax'); ?></a>
+						<a href="<?php bloginfo('wpurl') ?>/wp-admin/"><?php _e("blog admin", 'loginwithajax'); ?></a>
 						<?php
 					}
 				?>
