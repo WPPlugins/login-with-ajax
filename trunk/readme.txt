@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
 Tested up to: 3.0
-Stable tag: 2.2
+Stable tag: 2.21
 
 Add smooth ajax login effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -131,10 +131,14 @@ For further questions and answers (or to submit one yourself) go to our [http://
 * Changed logged in widget to fix avatar display issue for both BuddyPress and WP. (Using ID instead of email for get_avatar and changed depreciated BP function).
 * Added Danish Translation
 
-= 2.2 (stable - [http://downloads.wordpress.org/plugin/login-with-ajax.zip] ) =
-* Added Turkish and Brazilian Translation
+= 2.2 =
+* Added Polish, Turkish and Brazilian Translation
 * Fixed buddypress avatar not showing when logged in
 * Removed capitalization of username in logged in widget
 * Fixed all other known bugs
 * Added placeholders for redirects (e.g. %USERNAME% for username when logged in)
 * Added seamless login, screen doesn't refresh upon successful login.
+
+= 2.21 =
+* Redirect bug fix
+* Hopefully fixed encoding issue

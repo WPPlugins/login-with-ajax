@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 2.2
+Version: 2.21
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -147,21 +147,17 @@ class LoginWithAjax {
 		$user_role = 'null';
 		if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
 			//User login successful
-			$this->current_user = wp_get_current_user();
+			$this->current_user = $loginResult;
 			/* @var $loginResult WP_User */
 			$return['result'] = true;
 			$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
 			//Do a redirect if necessary
-			$data = $this->data;
-			$user_role = array_shift($loginResult->roles); //Checking for role-based redirects
-			if( isset($data["role_login"][$user_role]) ){
-				$return['redirect'] = $data["role_login"][$user_role];
-			}else if($data['login_redirect'] != ''){
-				$return['redirect'] = $data['login_redirect'];
+			$redirect = $this->getLoginRedirect($this->current_user);
+			if( $redirect != '' ){
+				$return['redirect'] = $redirect;
 			}
-			$return['redirect'] = str_replace('%USERNAME%', $loginResult->user_login, $data['login_redirect']);
 			//If the widget should just update with ajax, then supply the URL here.
-			if( $data['no_login_refresh'] == 1 ){
+			if( $this->data['no_login_refresh'] == 1 ){
 				//Is this coming from a template?
 				$template = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
 				$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$template";	
@@ -206,10 +202,7 @@ class LoginWithAjax {
 	
 	function logoutRedirect(){
 		$redirect = $this->getLogoutRedirect();
-		if ( $redirect == '%LASTURL%'){
-			wp_redirect($_SERVER['HTTP_REFERER']);
-			exit();
-		}elseif($redirect != ''){
+		if($redirect != ''){
 			wp_redirect($redirect);
 			exit();
 		}
@@ -217,6 +210,9 @@ class LoginWithAjax {
 	
 	function getLogoutRedirect(){
 		$data = $this->data;
+		if($data['logout_redirect'] != ''){
+			$redirect = $data['logout_redirect'];
+		}
 		if( strtolower(get_class($this->current_user)) == "wp_user" ){
 			//Do a redirect if necessary
 			$data = $this->data;
@@ -225,39 +221,36 @@ class LoginWithAjax {
 				$redirect = $data["role_logout"][$user_role];
 			}			
 		}
-		if($data['logout_redirect'] != ''){
-			$redirect = $data['logout_redirect'];
-		}
+		$redirect = str_replace("%LASTURL%", $_SERVER['HTTP_REFERER'], $redirect);
 		return $redirect;
 	}
 	
 	function loginRedirect( $redirect, $redirect_notsurewhatthisis, $user ){
 		$data = $this->data;
-		$lwa_redirect = $this->getLoginRedirect($user); 
-		if( $lwa_redirect != '' ){
-			wp_redirect($lwa_redirect);
-			exit();
+		if(is_user_logged_in()){
+			$lwa_redirect = $this->getLoginRedirect($user); 
+			if( $lwa_redirect != '' ){
+				wp_redirect($lwa_redirect);
+				exit();
+			}
 		}
 		return $redirect;
 	}
 	
 	function getLoginRedirect($user){
-		$data = $this->data;
-		if( $data['login_redirect'] == "same" ){
-			
+		$data = $this->data;	
+		if($data['login_redirect'] != ''){
+			$redirect = $data["login_redirect"];
 		}
 		if( strtolower(get_class($user)) == "wp_user" ){
 			$user_role = array_shift($user->roles); //Checking for role-based redirects
 			if( isset($data["role_login"][$user_role]) ){
 				$redirect = $data["role_login"][$user_role];
-				$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
 			}			
-		}		
-		if($data['login_redirect'] != ''){
-			$redirect = $data["login_redirect"];
-			$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
 		}
-		return $redrect;
+		//Do string replacements	
+		$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
+		return $redirect;
 	}
 	
 	/*
