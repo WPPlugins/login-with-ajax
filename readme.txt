@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
 Tested up to: 3.0
-Stable tag: 2.21
+Stable tag: 2.22
 
 Add smooth ajax login effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
