@@ -20,10 +20,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 class LoginWithAjaxAdmin{
 	// action function for above hook
 	function LoginWithAjaxAdmin() {
+		global $user_level;
 		add_action ( 'admin_menu', array (&$this, 'menus') );
 		if( $_GET['lwa_dismiss_notice'] == '1' ){
 			update_option('lwa_notice', 1);
-		}elseif( get_option('lwa_notice') != 1 ){
+		}elseif( get_option('lwa_notice') != 1 && $user_level == 10 ){
 			add_action('admin_notices', array(&$this, 'admin_notices') );			
 		}
 	}
