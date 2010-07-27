@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 3.0b
+Version: 3.0b1
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -323,21 +323,27 @@ class LoginWithAjax {
 		$this->template = ( array_key_exists($lwa_data['template'], $this->templates) ) ? $lwa_data['template']:'default';
 		//Choose the widget content to display.
 		if(is_user_logged_in()){
-			//First check for custom templates or theme template default
-			$template_loc = ($this->template) ? $this->templates[$this->template].'/widget_in.php' : locate_template( array('plugins/login-with-ajax/widget_in.php'));
-			include ( $template_loc != '' ) ? $template_loc : 'widget/widget_in.php';
+			//Firstly check for template in theme with no template folder (legacy)
+			$template_loc = locate_template( array('plugins/login-with-ajax/widget_in.php') );
+			//Then check for custom templates or theme template default
+			$template_loc = ($template_loc == '' && $this->template) ? $this->templates[$this->template].'/widget_in.php':$template_loc;
+			include ( $template_loc != '' ) ? $template_loc : 'widget/default/widget_in.php';
 			//Footer
-			$footer_loc = ($this->template) ? $this->templates[$this->template].'/footer_in.php' : locate_template( array('plugins/login-with-ajax/footer_in.php'));
+			$footer_loc = locate_template( array('plugins/login-with-ajax/footer_in.php') ); //Legacy Template Override
+			$footer_loc = ($footer_loc == '' && $this->template) ? $this->templates[$this->template].'/footer_in.php' : $footer_loc;
 			$footer_loc = ( $footer_loc != '' ) ? $footer_loc : 'widget/default/footer_in.php';
 			if( file_exists($footer_loc) ){
 				add_action('wp_footer', array(&$this, 'footer'));
 			}
 		}else{
+			//Firstly check for template in theme with no template folder (legacy)
+			$template_loc = locate_template( array('plugins/login-with-ajax/widget_out.php') );
 			//First check for custom templates or theme template default
-			$template_loc = ($this->template) ? $this->templates[$this->template].'/widget_out.php' : locate_template( array('plugins/login-with-ajax/widget_out.php'));
-			include ( $template_loc != '' ) ? $template_loc : 'widget/widget_out.php';
+			$template_loc = ($template_loc == '' && $this->template) ? $this->templates[$this->template].'/widget_out.php' : $template_loc;
+			include ( $template_loc != '' ) ? $template_loc : 'widget/default/widget_out.php';
 			//Footer
-			$footer_loc = ($this->template) ? $this->templates[$this->template].'/footer_out.php' : locate_template( array('plugins/login-with-ajax/footer_out.php'));
+			$footer_loc = locate_template( array('plugins/login-with-ajax/footer_out.php'));
+			$footer_loc = ( $footer_loc == '' && $this->template) ? $this->templates[$this->template].'/footer_out.php' : $footer_loc;
 			$footer_loc = ( $footer_loc != '' ) ? $footer_loc : 'widget/default/footer_out.php';
 		}
 		//Footer
