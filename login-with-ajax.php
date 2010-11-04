@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 3.0b2
+Version: 3.0b3
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -23,7 +23,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
 class LoginWithAjax {
 	
 	/**
@@ -110,22 +109,24 @@ class LoginWithAjax {
 		}elseif ( function_exists('register_widget') ){ //WP < 2.8 safety check
 			$plugin_url = path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) ));
 			//Enqueue scripts - Only one script enqueued here.... theme JS takes priority, then default JS
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Child Theme (or just theme)
-				wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Parent Theme (if parent exists)
-				wp_enqueue_script( "login-with-ajax", get_template_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
-			}else{ //Default file in plugin folder
-				wp_enqueue_script( "login-with-ajax", $plugin_url."/widget/login-with-ajax.js", array( 'jquery' ) );
-			}
-			wp_enqueue_script( "login-with-ajax-jquerytools", "http://cdn.jquerytools.org/1.2.2/all/jquery.tools.min.js", array( 'jquery' ) );
-			
-			//Enqueue stylesheets - Only one style enqueued here.... theme CSS takes priority, then default CSS 
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){ //Child Theme (or just theme)
-				wp_enqueue_style( "login-with-ajax", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){ //Parent Theme (if parent exists)
-				wp_enqueue_style( "login-with-ajax", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
-			}else{ //Default file in plugin folder
-				wp_enqueue_style( "login-with-ajax", $plugin_url."/widget/widget.css" );
+			if( !is_admin() ) {
+				if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Child Theme (or just theme)
+					wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+				}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Parent Theme (if parent exists)
+					wp_enqueue_script( "login-with-ajax", get_template_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+				}else{ //Default file in plugin folder
+					wp_enqueue_script( "login-with-ajax", $plugin_url."/widget/login-with-ajax.js", array( 'jquery' ) );
+				}
+				wp_enqueue_script( "login-with-ajax-jquerytools", "http://cdn.jquerytools.org/1.2.2/all/jquery.tools.min.js", array( 'jquery' ) );
+				
+				//Enqueue stylesheets - Only one style enqueued here.... theme CSS takes priority, then default CSS 
+				if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){ //Child Theme (or just theme)
+					wp_enqueue_style( "login-with-ajax", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
+				}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){ //Parent Theme (if parent exists)
+					wp_enqueue_style( "login-with-ajax", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
+				}else{ //Default file in plugin folder
+					wp_enqueue_style( "login-with-ajax", $plugin_url."/widget/widget.css" );
+				}
 			}
 			
 			//Register widget
@@ -165,36 +166,41 @@ class LoginWithAjax {
 	// Reads ajax login creds via POSt, calls the login script and interprets the result
 	function login(){
 		$return = array(); //What we send back
-		$loginResult = wp_signon();
-		$user_role = 'null';
-		if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
-			//User login successful
-			$this->current_user = $loginResult;
-			/* @var $loginResult WP_User */
-			$return['result'] = true;
-			$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
-			//Do a redirect if necessary
-			$redirect = $this->getLoginRedirect($this->current_user);
-			if( $redirect != '' ){
-				$return['redirect'] = $redirect;
+		if( !empty($_REQUEST['log']) && !empty($_REQUEST['pwd']) && trim($_REQUEST['log']) != '' && trim($_REQUEST['pwd'] != '') ){
+			$loginResult = wp_signon();
+			$user_role = 'null';
+			if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
+				//User login successful
+				$this->current_user = $loginResult;
+				/* @var $loginResult WP_User */
+				$return['result'] = true;
+				$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
+				//Do a redirect if necessary
+				$redirect = $this->getLoginRedirect($this->current_user);
+				if( $redirect != '' ){
+					$return['redirect'] = $redirect;
+				}
+				//If the widget should just update with ajax, then supply the URL here.
+				if( $this->data['no_login_refresh'] == 1 ){
+					//Is this coming from a template?
+					$query_vars = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
+					$query_vars .= ($_REQUEST['lwa_profile_link'] == '1') ? "&lwa_profile_link=1" : '';
+					$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";	
+					$return['message'] = __("Login successful, updating...",'login-with-ajax');			
+				}
+			} elseif ( strtolower(get_class($loginResult)) == 'wp_error' ) {
+				//User login failed
+				/* @var $loginResult WP_Error */
+				$return['result'] = false;
+				$return['error'] = $loginResult->get_error_message();
+			} else {
+				//Undefined Error
+				$return['result'] = false;
+				$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
 			}
-			//If the widget should just update with ajax, then supply the URL here.
-			if( $this->data['no_login_refresh'] == 1 ){
-				//Is this coming from a template?
-				$query_vars = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
-				$query_vars .= ($_REQUEST['lwa_profile_link'] == '1') ? "&lwa_profile_link=1" : '';
-				$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";	
-				$return['message'] = __("Login successful, updating...",'login-with-ajax');			
-			}
-		} elseif ( strtolower(get_class($loginResult)) == 'wp_error' ) {
-			//User login failed
-			/* @var $loginResult WP_Error */
+		}else{
 			$return['result'] = false;
-			$return['error'] = $loginResult->get_error_message();
-		} else {
-			//Undefined Error
-			$return['result'] = false;
-			$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
+			$return['error'] = __('Please supply your username and password.', 'login-with-ajax');
 		}
 		//Return the result array with errors etc.
 		return $return;
@@ -302,6 +308,7 @@ class LoginWithAjax {
 		}
 		//Do string replacements	
 		$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
+		$redirect = str_replace("%LASTURL%", $_SERVER['HTTP_REFERER'], $redirect);
 		return $redirect;
 	}
 	
@@ -485,8 +492,12 @@ if(is_admin()){
 }
 //Include widget
 include_once('login-with-ajax-widget.php');
-//Include pluggable functions file
-include_once('pluggable.php');
+
+//Include pluggable functions file if user specifies in settings
+$lwa_data = get_option('lwa_data');
+if( $lwa_data['notification_override'] == '1' ){
+	include_once('pluggable.php');
+}
 
 //Template Tag
 function login_with_ajax($atts = ''){
@@ -498,4 +509,5 @@ function login_with_ajax($atts = ''){
 // Start plugin
 global $LoginWithAjax; 
 $LoginWithAjax = new LoginWithAjax();
+
 ?>

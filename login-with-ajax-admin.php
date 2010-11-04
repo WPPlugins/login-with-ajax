@@ -67,33 +67,28 @@ class LoginWithAjaxAdmin{
 		
 		if( is_admin() and $_POST['lwasubmitted']==1 ){
 			//Build the array of options here
-			if(!$errors){
-				foreach ($_POST as $postKey => $postValue){
-					if( $postValue != '' && preg_match('/lwa_role_log(in|out)_/', $postKey) ){
-						//Custom role-based redirects
-						if( preg_match('/lwa_role_login/', $postKey) ){
-							//Login
-							$lwa_data['role_login'][str_replace('lwa_role_login_', '', $postKey)] = $postValue;
-						}else{
-							//Logout
-							$lwa_data['role_logout'][str_replace('lwa_role_logout_', '', $postKey)] = $postValue;
-						}
-					}elseif( substr($postKey, 0, 4) == 'lwa_' ){
-						//For now, no validation, since this is in admin area.
-						if($postValue != ''){
-							$lwa_data[substr($postKey, 4)] = $postValue;
-						}
+			foreach ($_POST as $postKey => $postValue){
+				if( $postValue != '' && preg_match('/lwa_role_log(in|out)_/', $postKey) ){
+					//Custom role-based redirects
+					if( preg_match('/lwa_role_login/', $postKey) ){
+						//Login
+						$lwa_data['role_login'][str_replace('lwa_role_login_', '', $postKey)] = $postValue;
+					}else{
+						//Logout
+						$lwa_data['role_logout'][str_replace('lwa_role_logout_', '', $postKey)] = $postValue;
+					}
+				}elseif( substr($postKey, 0, 4) == 'lwa_' ){
+					//For now, no validation, since this is in admin area.
+					if($postValue != ''){
+						$lwa_data[substr($postKey, 4)] = $postValue;
 					}
 				}
-				update_option('lwa_data', $lwa_data);
-				?>
-				<div class="updated"><p><strong><?php _e('Changes saved.'); ?></strong></p></div>
-				<?php
-			}else{
-				?>
-				<div class="error"><p><strong><?php _e('There were issues when saving your settings. Please try again.', 'login-with-ajax'); ?></strong></p></div>
-				<?php				
 			}
+			update_option('lwa_data', $lwa_data);
+			update_option('lwa_notification_override',$_POST['lwa_notification_override']);
+			?>
+			<div class="updated"><p><strong><?php _e('Changes saved.'); ?></strong></p></div>
+			<?php
 		}else{
 			$lwa_data = get_option('lwa_data');	
 		}
@@ -106,7 +101,7 @@ class LoginWithAjaxAdmin{
 						<div class="handlediv" title="Click to toggle"></div>
 						<h3 class="hndle">Donations</h3>
 						<div class="inside">
-							Any donations are always appreciated, even if it's just a few bucks. Please remember that this plugin is provided to you free of charge, yet it takes many hours of work to maintain and improve!
+							<em>Plugins don't grow on trees.</em> Please remember that this plugin is provided to you free of charge, yet it takes many hours of work to maintain and improve!
 							<div style="text-align:center;">
 								<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
 									<input type="hidden" name="cmd" value="_s-xclick">

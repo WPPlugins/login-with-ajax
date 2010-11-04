@@ -30,9 +30,15 @@
 				<?php
 					//Admin URL
 					if ( $lwa_data['profile_link'] == '1' ) {
-						?>
-						<a href="<?php bloginfo('url') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
-						<?php
+						if( function_exists('bp_loggedin_user_link') ){
+							?>
+							<a href="<?php bp_loggedin_user_link(); ?>"><?php echo strtolower(__('Profile')) ?></a><br/>
+							<?php	
+						}else{
+							?>
+							<a href="<?php bloginfo('url') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
+							<?php	
+						}
 					}
 					//Logout URL
 					?>

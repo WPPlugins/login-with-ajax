@@ -1,5 +1,4 @@
 <?php
-
 //Replace the user registration welcome email
 if ( !function_exists('wp_new_user_notification') ) :
 /**
