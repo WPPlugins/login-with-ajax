@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 2.22
+Version: 3.0
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -23,7 +23,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
 class LoginWithAjax {
 	
 	/**
@@ -46,6 +45,27 @@ class LoginWithAjax {
 	 * @var array
 	 */
 	var $data;
+	/**
+	 * Location of footer file if one is found when generating a widget, for use in loading template footers.
+	 * @var string
+	 */
+	var $footer_loc;	
+	/**
+	 * URL for the AJAX Login procedure in templates (including callback and template parameters)
+	 * @var string
+	 */
+	var $url_login;
+	/**
+	 * URL for the AJAX Remember Password procedure in templates (including callback and template parameters)
+	 * @var string
+	 */
+	var $url_remember;
+	/**
+	 * URL for the AJAX Registration procedure in templates (including callback and template parameters)
+	 * @var string
+	 */
+	var $url_register;
+	
 	
 	
 	// Class initialization
@@ -72,41 +92,53 @@ class LoginWithAjax {
 		//Finally, the child theme
 		$this->find_templates( get_stylesheet_directory().'/plugins/login-with-ajax/' );
 		
+		//Generate URLs for login, remember, and register
+		$this->url_login = $this->template_link(site_url('wp-login.php', 'login_post'));
+		$this->url_register = $this->template_link(site_url('wp-login.php?action=register', 'login_post'));
+		$this->url_remember = $this->template_link(site_url('wp-login.php?action=lostpassword', 'login_post'));
+		
 		//Make decision on what to display
-		if ( isset($_GET["login-with-ajax"]) ) {
+		if ( isset($_REQUEST["login-with-ajax"]) ) { //AJAX Request
 			$this->ajax();
-		}elseif ( isset($_GET["login-with-ajax-widget"]) ) {
-			$instance = ( $_GET["template"] != '' ) ? array('template' => $_GET["template"]) : array();
+		}elseif ( isset($_REQUEST["login-with-ajax-widget"]) ) { //Widget Request via AJAX
+			$instance = ( $_REQUEST["template"] != '' ) ? array('template' => $_REQUEST["template"]) : array();
 			$instance['is_widget'] = false;
+			$instance['profile_link'] = $_REQUEST['lwa_profile_link'];
 			$this->widget( array(), $instance );
 			exit();
 		}elseif ( function_exists('register_widget') ){ //WP < 2.8 safety check
 			$plugin_url = path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) ));
 			//Enqueue scripts - Only one script enqueued here.... theme JS takes priority, then default JS
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Child Theme (or just theme)
-				wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Parent Theme (if parent exists)
-				wp_enqueue_script( "login-with-ajax", get_template_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
-			}else{ //Default file in plugin folder
-				wp_enqueue_script( "login-with-ajax", $plugin_url."/login-with-ajax.js", array( 'jquery' ) );
+			if( !is_admin() ) {
+				if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Child Theme (or just theme)
+					wp_enqueue_script( "login-with-ajax", get_stylesheet_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+				}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/login-with-ajax.js') ){ //Parent Theme (if parent exists)
+					wp_enqueue_script( "login-with-ajax", get_template_directory_uri()."/plugins/login-with-ajax/login-with-ajax.js", array( 'jquery' ) );
+				}else{ //Default file in plugin folder
+					wp_enqueue_script( "login-with-ajax", $plugin_url."/widget/login-with-ajax.js", array( 'jquery' ) );
+				}
+				
+				//Enqueue stylesheets - Only one style enqueued here.... theme CSS takes priority, then default CSS 
+				//The concept here is one stylesheet is loaded which will work for multiple templates.
+				if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){ //Child Theme (or just theme)
+					wp_enqueue_style( "login-with-ajax", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
+				}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){ //Parent Theme (if parent exists)
+					wp_enqueue_style( "login-with-ajax", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
+				}else{ //Default file in plugin folder
+					wp_enqueue_style( "login-with-ajax", $plugin_url."/widget/widget.css" );
+				}
 			}
-			//Enqueue stylesheets - Only one style enqueued here.... theme CSS takes priority, then default CSS 
-			if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/widget.css') ){ //Child Theme (or just theme)
-				wp_enqueue_style( "login-with-ajax", get_stylesheet_directory_uri().'/plugins/login-with-ajax/widget.css' );
-			}else if( file_exists(get_template_directory().'/plugins/login-with-ajax/widget.css') ){ //Parent Theme (if parent exists)
-				wp_enqueue_style( "login-with-ajax", get_template_directory_uri().'/plugins/login-with-ajax/widget.css' );
-			}else{ //Default file in plugin folder
-				wp_enqueue_style( "login-with-ajax", $plugin_url."/widget/widget.css" );
-			}			
 			
 			//Register widget
 			register_widget("LoginWithAjaxWidget");
 			
 			//Add logout/in redirection
+			add_action('login_form_register', array(&$this, 'register'));
 			add_action('wp_logout', array(&$this, 'logoutRedirect'));
 			add_action('login_redirect', array(&$this, 'loginRedirect'), 1, 3);	
 			add_shortcode('login-with-ajax', array(&$this, 'shortcode'));
 			add_shortcode('lwa', array(&$this, 'shortcode'));
+			
 		}
 	}
 	
@@ -116,25 +148,16 @@ class LoginWithAjax {
 	
 	// Decides what action to take from the ajax request
 	function ajax(){
-		switch ( $_GET["login-with-ajax"] ) {
-			case 'login':
-				//A login has been requested
-				$_POST['log'] = $_GET['log'];
-				$_POST['pwd'] = $_GET['pwd'];
-				$_POST['rememberme'] = $_GET['rememberme'];
+		switch ( $_REQUEST["login-with-ajax"] ) {
+			case 'login': //A login has been requested
 				$return = $this->json_encode($this->login());
 				break;
-			case 'remember':
-				//Remember the password
-				$_POST['user_login'] = $_GET['user_login'];
+			case 'remember': //Remember the password
 				$return = $this->json_encode($this->remember());
 				break;
-			default:
+			default: //Don't know
 				$return = $this->json_encode(array('result'=>0, 'error'=>'Unknown command requested'));
 				break;
-		}
-		if( isset($_GET['callback']) ){
-			$return = $_GET['callback']."($return)";
 		}
 		echo $return;
 		exit();
@@ -143,38 +166,69 @@ class LoginWithAjax {
 	// Reads ajax login creds via POSt, calls the login script and interprets the result
 	function login(){
 		$return = array(); //What we send back
-		$loginResult = wp_signon();
-		$user_role = 'null';
-		if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
-			//User login successful
-			$this->current_user = $loginResult;
-			/* @var $loginResult WP_User */
-			$return['result'] = true;
-			$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
-			//Do a redirect if necessary
-			$redirect = $this->getLoginRedirect($this->current_user);
-			if( $redirect != '' ){
-				$return['redirect'] = $redirect;
+		if( !empty($_REQUEST['log']) && !empty($_REQUEST['pwd']) && trim($_REQUEST['log']) != '' && trim($_REQUEST['pwd'] != '') ){
+			$loginResult = wp_signon();
+			$user_role = 'null';
+			if ( strtolower(get_class($loginResult)) == 'wp_user' ) {
+				//User login successful
+				$this->current_user = $loginResult;
+				/* @var $loginResult WP_User */
+				$return['result'] = true;
+				$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
+				//Do a redirect if necessary
+				$redirect = $this->getLoginRedirect($this->current_user);
+				if( $redirect != '' ){
+					$return['redirect'] = $redirect;
+				}
+				//If the widget should just update with ajax, then supply the URL here.
+				if( $this->data['no_login_refresh'] == 1 ){
+					//Is this coming from a template?
+					$query_vars = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
+					$query_vars .= ($_REQUEST['lwa_profile_link'] == '1') ? "&lwa_profile_link=1" : '';
+					$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";	
+					$return['message'] = __("Login successful, updating...",'login-with-ajax');			
+				}
+			} elseif ( strtolower(get_class($loginResult)) == 'wp_error' ) {
+				//User login failed
+				/* @var $loginResult WP_Error */
+				$return['result'] = false;
+				$return['error'] = $loginResult->get_error_message();
+			} else {
+				//Undefined Error
+				$return['result'] = false;
+				$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
 			}
-			//If the widget should just update with ajax, then supply the URL here.
-			if( $this->data['no_login_refresh'] == 1 ){
-				//Is this coming from a template?
-				$template = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
-				$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$template";	
-				$return['message'] = __("Login successful, updating...",'login-with-ajax');			
-			}
-		} elseif ( strtolower(get_class($loginResult)) == 'wp_error' ) {
-			//User login failed
-			/* @var $loginResult WP_Error */
+		}else{
 			$return['result'] = false;
-			$return['error'] = $loginResult->get_error_message();
-		} else {
-			//Undefined Error
-			$return['result'] = false;
-			$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
+			$return['error'] = __('Please supply your username and password.', 'login-with-ajax');
 		}
 		//Return the result array with errors etc.
 		return $return;
+	}
+	
+	/**
+	 * Checks post data and registers user
+	 * @return string
+	 */
+	function register(){
+		if( '1' == $_REQUEST['lwa'] ) {
+			$return = array();
+			if ('POST' == $_SERVER['REQUEST_METHOD']) {
+				require_once( ABSPATH . WPINC . '/registration.php');
+				$errors = register_new_user($_POST['user_login'], $_POST['user_email']);
+				if ( !is_wp_error($errors) ) {
+					//Success
+					$return['result'] = true;
+					$return['message'] = __('Registration complete. Please check your e-mail.');
+				}else{
+					//Something's wrong
+					$return['result'] = false;
+					$return['error'] = $errors->get_error_message();
+				}
+			}
+			echo $this->json_encode($return);
+			exit();
+		}
 	}
 	
 	// Reads ajax login creds via POSt, calls the login script and interprets the result
@@ -199,6 +253,10 @@ class LoginWithAjax {
 		//Return the result array with errors etc.
 		return $return;
 	}
+	
+	/*
+	 * Redirect Functions
+	 */
 	
 	function logoutRedirect(){
 		$redirect = $this->getLogoutRedirect();
@@ -250,6 +308,7 @@ class LoginWithAjax {
 		}
 		//Do string replacements	
 		$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
+		$redirect = str_replace("%LASTURL%", $_SERVER['HTTP_REFERER'], $redirect);
 		return $redirect;
 	}
 	
@@ -265,35 +324,23 @@ class LoginWithAjax {
 		$lwa_data = wp_parse_args($instance, $lwa_data);
 		//Deal with specific variables
 		$lwa_data['profile_link'] = ( $lwa_data['profile_link'] != false && $lwa_data['profile_link'] != "false" );
-		$lwa_data['admin_link'] = $lwa_data['profile_link']; //Backward compatabiliy for customized themes
 		$is_widget = ( isset($lwa_data['is_widget']) ) ? ($lwa_data['is_widget'] != false && $lwa_data['is_widget'] != "false") : true ;
 		//Add template logic
-		add_filter('site_url', array(&$this, 'template_link'));
-		if ( array_key_exists($lwa_data['template'], $this->templates) ) {
-			$this->template = $lwa_data['template'];
-			//print js to include CSS dynamically
-			if( file_exists($this->templates[$this->template]."/widget.css") ){
-				$template_css_url = get_bloginfo('wpurl') .'/'. ltrim(str_replace(ABSPATH, '', $this->templates[$this->template]."/widget.css"), "/\\");
-				?>
-				<script type="text/javascript">
-					jQuery(document).ready(function() {
-						jQuery('head').append('<link rel="stylesheet" href="<?php echo $template_css_url ?>" type="text/css" />');
-					});
-				</script>
-				<?php
-			}
-		}
+		$this->template = ( array_key_exists($lwa_data['template'], $this->templates) ) ? $lwa_data['template']:'default';
 		//Choose the widget content to display.
 		if(is_user_logged_in()){
-			//First check for custom templates or theme template default
-			$template_loc = ($this->template) ? $this->templates[$this->template].'/widget_in.php' : locate_template( array('plugins/login-with-ajax/widget_in.php'));
-			include ( $template_loc != '' ) ? $template_loc : 'widget/widget_in.php';
+			//Firstly check for template in theme with no template folder (legacy)
+			$template_loc = locate_template( array('plugins/login-with-ajax/widget_in.php') );
+			//Then check for custom templates or theme template default
+			$template_loc = ($template_loc == '' && $this->template) ? $this->templates[$this->template].'/widget_in.php':$template_loc;
+			include ( $template_loc != '' ) ? $template_loc : 'widget/default/widget_in.php';
 		}else{
+			//Firstly check for template in theme with no template folder (legacy)
+			$template_loc = locate_template( array('plugins/login-with-ajax/widget_out.php') );
 			//First check for custom templates or theme template default
-			$template_loc = ($this->template) ? $this->templates[$this->template].'/widget_out.php' : locate_template( array('plugins/login-with-ajax/widget_out.php'));
-			include ( $template_loc != '' ) ? $template_loc : 'widget/widget_out.php';
-		} 
-		remove_filter('site_url', array(&$this, 'template_link'));
+			$template_loc = ($template_loc == '' && $this->template) ? $this->templates[$this->template].'/widget_out.php' : $template_loc;
+			include ( $template_loc != '' ) ? $template_loc : 'widget/default/widget_out.php';
+		}
 	}
 	
 	function shortcode($atts){
@@ -304,6 +351,21 @@ class LoginWithAjax {
 		return ob_get_clean();
 	}
 	
+	function new_user_notification($user_login, $plaintext_pass, $user_email, $blogname){
+		//Copied out of /wp-includes/pluggable.php
+		$message = $this->data['notification_message'];
+		$message = str_replace('%USERNAME%', $user_login, $message);
+		$message = str_replace('%PASSWORD%', $plaintext_pass, $message);
+		$message = str_replace('%BLOGNAME%', $blogname, $message);
+		$message = str_replace('%BLOGURL%', get_bloginfo('wpurl'), $message);
+		
+		$subject = $this->data['notification_subject'];
+		$subject = str_replace('%BLOGNAME%', $blogname, $subject);
+		$subject = str_replace('%BLOGURL%', get_bloginfo('wpurl'), $subject);
+			
+		wp_mail($user_email, $subject, $message);
+	}	
+	
 	/*
 	 * Auxillary Functions
 	 */
@@ -313,7 +375,7 @@ class LoginWithAjax {
 		if (is_dir($dir)) {
 		    if ($dh = opendir($dir)) {
 		        while (($file = readdir($dh)) !== false) {
-		            if(is_dir($dir . $file) && $file != '.' && $file != '..'){
+		            if(is_dir($dir . $file) && $file != '.' && $file != '..' && $file != '.svn'){
 		            	//Template dir found, add it to the template array
 		            	$this->templates[$file] = path_join($dir, $file);
 		            }
@@ -323,12 +385,12 @@ class LoginWithAjax {
 		}
 	}
 	
-	//Add template link to the URL
+	//Add template link and JSON callback var to the URL
 	function template_link( $content ){
 		if(strstr($content, '?')){
-			$content .= '&template='.$this->template;
+			$content .= '&amp;callback=?&amp;template='.$this->template;
 		}else{
-			$content .= '?template='.$this->template;
+			$content .= '?callback=?&amp;template='.$this->template;
 		}
 		return $content;
 	}
@@ -336,10 +398,14 @@ class LoginWithAjax {
 	//PHP4 Safe JSON encoding
 	function json_encode($array){
 		if( !function_exists("json_encode") ){
-			return json_encode($array);
+			$return = json_encode($array);
 		}else{
-			return $this->array_to_json($array);
+			$return = $this->array_to_json($array);
 		}
+		if( isset($_GET['callback']) ){
+			$return = $_GET['callback']."($return)";
+		}
+		return $return;
 	}
 	//PHP4 Compatible json encoder function
 	function array_to_json($array){
@@ -360,7 +426,7 @@ class LoginWithAjax {
 	            $key = "'".addslashes($key)."'";
 	            // Format the value:
 	            if( is_array( $value )){
-	                $value = array_to_json( $value );
+	                $value = $this->array_to_json( $value );
 	            }else if( is_bool($value) ) {
 	            	$value = ($value) ? "true" : "false";
 	            }else if( !is_numeric( $value ) || is_string( $value ) ){
@@ -376,7 +442,7 @@ class LoginWithAjax {
 	        foreach( $array as $value ){
 	            // Format the value:
 	            if( is_array( $value )){
-	                $value = array_to_json( $value );
+	                $value = $this->array_to_json( $value );
 	            } else if( !is_numeric( $value ) || is_string( $value ) ){
 	                $value = "'".addslashes($value)."'";
 	            }
@@ -399,6 +465,12 @@ if(is_admin()){
 //Include widget
 include_once('login-with-ajax-widget.php');
 
+//Include pluggable functions file if user specifies in settings
+$lwa_data = get_option('lwa_data');
+if( $lwa_data['notification_override'] == '1' ){
+	include_once('pluggable.php');
+}
+
 //Template Tag
 function login_with_ajax($atts = ''){
 	global $LoginWithAjax;
@@ -409,4 +481,5 @@ function login_with_ajax($atts = ''){
 // Start plugin
 global $LoginWithAjax; 
 $LoginWithAjax = new LoginWithAjax();
+
 ?>

@@ -1,21 +1,23 @@
 === Login With Ajax ===
 Contributors: netweblogic
+Donate link: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
-Tested up to: 3.0
-Stable tag: 2.22
+Tested up to: 3.0.1
+Stable tag: 3.0
 
-Add smooth ajax login effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
+Add smooth ajax login and registration effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
 == Description ==
 
-Login With Ajax is for sites that need user logins and would like to avoid the normal wordpress login, this plugin adds the capability of placing a login widget in the sidebar with smooth AJAX login effects.
+Login With Ajax is for sites that need user logins or registrations and would like to avoid the normal wordpress login pages, this plugin adds the capability of placing a login widget in the sidebar with smooth AJAX login effects.
 
 Some of the features:
 
 * AJAX Login without refreshing your screen.
-* Password retrieval now available within the widget.
-* Compatible with Wordpress, Wordpress MU and BuddyPress.
+* AJAX Registration without refreshing your screen.
+* AJAX Registration Password retrieval without refreshing your screen.
+* Compatible with Wordpress, Wordpress MU and BuddyPress (BuddyPress supports logins only, no registrations yet).
 * Will work with forced SSL logins.
 * Customizable, upgrade-safe widgets.
 * Redirect users to custom URLs on Login and Logout
@@ -34,10 +36,10 @@ If you find this plugin useful and would like to say thanks, a link, digg, or so
 Here's a list of currently translated languages. Translations that have been submitted are greatly appreciated and hopefully make this plugin a better one. If you'd like to contribute, please have a look at the POT file in the langs folder and send us your translations.
 
 * Finnish - Jaakko Kangosjärvi
-* Russian - Виталий Капля - [http://dropbydrop.org.ua/]
-* French - Geoffroy Deleury
+* Russian - Виталий Капля - [http://dropbydrop.org.ua/](http://dropbydrop.org.ua/)
+* French - Geoffroy Deleury [http://wall.clan-zone.dk](http://wall.clan-zone.dk)
 * German - Linus Metzler
-* Chinese - Simon Lau - [http://fashion-bop.com]
+* Chinese - Simon Lau - [http://fashion-bop.com](http://fashion-bop.com)
 * Italian - Marco aka teethgrinder
 * Romanian - Gabriel Berzescu
 * Danish - Christian B.
@@ -45,6 +47,7 @@ Here's a list of currently translated languages. Translations that have been sub
 * Brazilian - Humberto S. Ribeiro, Diogo Goncalves, Fabiano Arruda
 * Turkish - Mesut Soylu
 * Polish - Ryszard Rysz
+* Lithuanian - Gera Dieta - [http://www.kulinare.lt/](http://www.kulinare.lt/)
 
 == Installation ==
 
@@ -60,23 +63,38 @@ Here's a list of currently translated languages. Translations that have been sub
 
 == Notes ==
 
+= Shortcodes & Template Tags =
+
 You can use the shortcode [login-with-ajax] or [lwa] and template tag login_with_ajax() with these options :
 
 * is_widget='true'|'false' - By default it's set to false, if true it uses the $before_widget/$after_widget variables.
 * profile_link='true'|'false' - By default it's set to false, if true, a profile link to wp-admin appears.
 
-When creating customized themes for your widget, there are a few points to consider:
+= SSL Logins =
 
-* Start by copying the contents /yourpluginpath/login-with-ajax/widget/ to /yourthemepath/plugins/login-with-ajax/
-* If you have a child theme, you can place the customizations in the child or parent folder (you should probably want to put it in the child folder).
-* If you want to customize the login-with-ajax.js javascript, you can also copy that into the same folder above (/yourthemepath/plugins/login-with-ajax/).
-* Unless you change the javascript, make sure you wrap your widget with an element with id="login-with-ajax" or "LoginWithAjax". If you use the $before_widget ... variables, this should be done automatically depending on your theme. I recommend you just wrap a div with id="LoginWithAjax" for fuller compatability across themes.
-* To force SSL, see [http://codex.wordpress.org/Administration_Over_SSL]("this page"). The plugin will automatically detect the wordpress settings.
+To force SSL, see [http://codex.wordpress.org/Administration_Over_SSL]("this page"). The plugin will automatically detect the wordpress settings.
 
-= Important information if upgrading from 1.2 and you have a customized ajax login widget =
+= Customizing the Widget =
+You can customize the html widgets in an upgrade-safe manner. Firstly, you need to understand how Login With Ajax loads templates:
 
-If you customized the widget, two small changes were made to the default login and logout templates which you should copy over if you'd like the remember password feature to work. The change requires that you add the ID attribute "LoginWithAjax_Links_Remember" to the remember password link. Also, you need to copy the new element and contents of the <form> below the first one with the ID "LoginWithAjax_Remember" and ensure you don't have another element with that ID in your template. Sorry, first and last time that will happen :)
+* When looking for files/templates there is an order of precedence - active child theme (if applicable), active parent themes, and finally the plugin folder
+* Login With Ajax loads only one CSS and JS file. The plugin checks the locations above and loads the one it finds first.
+** login-with-ajax.js and login-with-ajax.css must be located in either wp-content/themes/yourtheme/plugins/login-with-ajax/ or wp-content/plugins/login-with-ajax/widget/
+** This was done to minimize the number of resources loaded, but means that if you have more than one template, you should add any extra CSS and JS to those single files.
+* Login With Ajax then checks for template folders, if two folders match names (e.g. you move default template to your theme) the order of precedence explained above applies.
+** These theme folders are located within wp-content/themes/yourtheme/plugins/login-with-ajax/ or wp-content/plugins/login-with-ajax/widget/
+* There is a zip file inside the widget folder with a few extra theme folders, they are not fully maintained each release, but should work.
+* When a user is logged out, the widget_out.php will be shown, otherwise widget_in.php. These are located in the template folder.
 
+For example, if you wanted to change some text on the default theme, you could simply copy wp-content/plugins/login-with-ajax/widget/default to wp-content/themes/yourtheme/plugins/login-with-ajax/default and then just edit the files as needed. 
+
+If you need to change the JS or CSS, copy the javascript file over to wp-content/themes/yourtheme/plugins/login-with-ajax/ (not within the template file) and edit accordingly.
+
+The Javascript ajax magic relies on the id names within the template files, if you want to modify the templates, make sure you keep these id names.
+
+= Registration Incompatibilities =
+
+*Note that registrations will not work on buddypress due to the customizations they make on the registration process, we will try to come up with a solution for this asap*
 
 == Screenshots ==
 
@@ -142,3 +160,17 @@ For further questions and answers (or to submit one yourself) go to our [http://
 = 2.21 =
 * Redirect bug fix
 * Hopefully fixed encoding issue
+
+= 3.0b =
+* Various bug fixes
+* Improved JavaScript code
+* Ajax Registration Option
+
+= 3.0b3 =
+* %LASTURL% now works for logins as well
+* Profile link plays nice with buddypress
+* Added fix to stop wp_new_user_notification conflicts
+* Empty logins now have an error message too.
+
+= 3.0 =
+* Option to choose from various widget templates.

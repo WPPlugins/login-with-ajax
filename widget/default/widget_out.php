@@ -12,7 +12,7 @@
 ?>
 	<div id="LoginWithAjax" class="default"><?php //ID must be here, and if this is a template, class name should be that of template directory ?>
         <span id="LoginWithAjax_Status"></span>
-        <form name="LoginWithAjax_Form" id="LoginWithAjax_Form" action="<?php echo site_url('wp-login.php', 'login_post') ?>" method="post">
+        <form name="LoginWithAjax_Form" id="LoginWithAjax_Form" action="<?php echo $this->url_login; ?>" method="post">
             <table width='100%' cellspacing="0" cellpadding="0">
                 <tr id="LoginWithAjax_Username">
                     <td class="username_label">
@@ -35,7 +35,7 @@
                         <input type="submit" name="wp-submit" id="lwa_wp-submit" value="<?php _e('Log In'); ?>" tabindex="100" />
                         <input type="hidden" name="redirect_to" value="http://<?php echo $_SERVER['SERVER_NAME'] . $_SERVER['REQUEST_URI'] ?>" />
                         <input type="hidden" name="testcookie" value="1" />
-                        <input type="hidden" name="login-with-ajax" value="login" />
+                        <input type="hidden" name="lwa_profile_link" value="<?php echo $lwa_data['profile_link'] ?>" />
                     </td>
                     <td id="LoginWithAjax_Links">
                         <input name="rememberme" type="checkbox" id="lwa_rememberme" value="forever" /> <label><?php _e( 'Remember Me' ) ?></label>
@@ -43,7 +43,7 @@
                         <a id="LoginWithAjax_Links_Remember" href="<?php echo site_url('wp-login.php?action=lostpassword', 'login') ?>" title="<?php _e('Password Lost and Found') ?>"><?php _e('Lost your password?') ?></a>
                         <?php
                             //Signup Links
-                            if ( get_option('users_can_register') ) {
+                            if ( get_option('users_can_register') && $lwa_data['registration'] == '1' ) {
                                 echo "<br />";  
                                 if ( function_exists('bp_get_signup_page') ) { //Buddypress
                                 	$register_link = bp_get_signup_page();
@@ -53,7 +53,7 @@
                                     $register_link = site_url('wp-login.php?action=register', 'login');
                                 }
                                 ?>
-                                <a href="<?php echo $register_link ?>"><?php _e('Register') ?></a>
+                                <a href="<?php echo $register_link ?>" id="LoginWithAjax_Links_Register" rel="#LoginWithAjax_Register"><?php _e('Register') ?></a>
                                 <?php
                             }
                         ?>
@@ -61,7 +61,7 @@
                 </tr>
             </table>
         </form>
-        <form name="LoginWithAjax_Remember" id="LoginWithAjax_Remember" action="<?php echo site_url('wp-login.php?action=lostpassword', 'login_post') ?>" method="post">
+        <form name="LoginWithAjax_Remember" id="LoginWithAjax_Remember" action="<?php echo $this->url_remember ?>" method="post" style="display:none;">
             <table width='100%' cellspacing="0" cellpadding="0">
                 <tr>
                     <td>
@@ -84,6 +84,43 @@
             </table>
         </form>
 	</div>
+	<?php 
+	//FOOTER - once the page loads, this will be moved automatically to the bottom of the document.
+	?>
+	<?php if( get_option('users_can_register') && $lwa_data['registration'] == '1' ): ?>
+	<div id="LoginWithAjax_Footer">
+		<div id="LoginWithAjax_Register" style="display:none;" class="default">
+			<h4 class="message register"><?php _e('Register For This Site') ?></h4>
+			<form name="registerform" id="registerform" action="<?php echo $this->url_register ?>" method="post">
+				<p>
+					<label><?php _e('Username') ?><br />
+					<input type="text" name="user_login" id="user_login" class="input" value="<?php echo esc_attr(stripslashes($user_login)); ?>" size="20" tabindex="10" /></label>
+				</p>
+				<p>
+					<label><?php _e('E-mail') ?><br />
+					<input type="text" name="user_email" id="user_email" class="input" value="<?php echo esc_attr(stripslashes($user_email)); ?>" size="25" tabindex="20" /></label>
+				</p>
+				<?php do_action('register_form'); ?>
+				<p id="reg_passmail"><?php _e('A password will be e-mailed to you.') ?></p>
+				<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button-primary" value="<?php esc_attr_e('Register'); ?>" tabindex="100" /></p>
+				<input type="hidden" name="lwa" value="1" />
+			</form>
+		</div>
+	</div>
+	<script type="text/javascript">
+		jQuery(document).ready(function($) {
+			$('body').append('#LoginWithAjax_Footer');
+			var triggers = $("#LoginWithAjax_Links_Register").overlay({
+				mask: { 
+					color: '#ebecff',
+					loadSpeed: 200,
+					opacity: 0.9
+				},
+				closeOnClick: true
+			});		
+		});
+	</script>
+	<?php endif; ?>
 <?php
 	if( $is_widget ){
 		echo $after_widget;
