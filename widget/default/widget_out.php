@@ -84,9 +84,6 @@
             </table>
         </form>
 	</div>
-	<?php 
-	//FOOTER - once the page loads, this will be moved automatically to the bottom of the document.
-	?>
 	<?php if( get_option('users_can_register') && $lwa_data['registration'] == '1' ): ?>
 	<div id="LoginWithAjax_Footer">
 		<div id="LoginWithAjax_Register" style="display:none;" class="default">
@@ -109,7 +106,6 @@
 	</div>
 	<script type="text/javascript">
 		jQuery(document).ready(function($) {
-			$('body').append('#LoginWithAjax_Footer');
 			var triggers = $("#LoginWithAjax_Links_Register").overlay({
 				mask: { 
 					color: '#ebecff',

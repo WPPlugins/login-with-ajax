@@ -36,7 +36,7 @@
 							<?php	
 						}else{
 							?>
-							<a href="<?php bloginfo('url') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
+							<a href="<?php bloginfo('wpurl') ?>/wp-admin/profile.php"><?php echo strtolower(__('Profile')) ?></a><br/>
 							<?php	
 						}
 					}
@@ -47,7 +47,7 @@
 					//Blog Admin
 					if( !empty($wpmu_version) || $user_level > 8 ) {
 						?>
-						<a href="<?php bloginfo('url') ?>/wp-admin/"><?php _e("blog admin", 'loginwithajax'); ?></a>
+						<a href="<?php bloginfo('wpurl') ?>/wp-admin/"><?php _e("blog admin", 'loginwithajax'); ?></a>
 						<?php
 					}
 				?>

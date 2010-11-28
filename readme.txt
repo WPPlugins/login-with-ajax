@@ -4,7 +4,7 @@ Donate link: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
 Tested up to: 3.0.1
-Stable tag: 3.0
+Stable tag: 3.0.1
 
 Add smooth ajax login and registration effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -36,10 +36,10 @@ If you find this plugin useful and would like to say thanks, a link, digg, or so
 Here's a list of currently translated languages. Translations that have been submitted are greatly appreciated and hopefully make this plugin a better one. If you'd like to contribute, please have a look at the POT file in the langs folder and send us your translations.
 
 * Finnish - Jaakko Kangosjärvi
-* Russian - Виталий Капля - [http://dropbydrop.org.ua/](http://dropbydrop.org.ua/)
-* French - Geoffroy Deleury [http://wall.clan-zone.dk](http://wall.clan-zone.dk)
+* Russian - [http://dropbydrop.org.ua/](Виталий Капля)
+* French - [http://wall.clan-zone.dk](Geoffroy Deleury)
 * German - Linus Metzler
-* Chinese - Simon Lau - [http://fashion-bop.com](http://fashion-bop.com)
+* Chinese - [http://fashion-bop.com](Simon Lau)
 * Italian - Marco aka teethgrinder
 * Romanian - Gabriel Berzescu
 * Danish - Christian B.
@@ -47,7 +47,9 @@ Here's a list of currently translated languages. Translations that have been sub
 * Brazilian - Humberto S. Ribeiro, Diogo Goncalves, Fabiano Arruda
 * Turkish - Mesut Soylu
 * Polish - Ryszard Rysz
-* Lithuanian - Gera Dieta - [http://www.kulinare.lt/](http://www.kulinare.lt/)
+* Lithuanian - [http://www.kulinare.lt/](Gera Dieta)
+* Albanian - [http://blogu.programeshqip.org/](Besnik Bleta)
+* Spanish - Myself and [http://e-rgonomy.com](Danilo Casati)
 
 == Installation ==
 
@@ -174,3 +176,9 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 = 3.0 =
 * Option to choose from various widget templates.
+
+= 3.0.1 =
+* Fixed unexpected #LoginWithAjax_Footer showing up at bottom
+* Fixed link problems for sub-directory blogs (using bloginfo('wpurl') now)
+* Added Albanian
+* Replace Spanish with revised version
