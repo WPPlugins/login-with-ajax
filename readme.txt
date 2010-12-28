@@ -3,8 +3,8 @@ Contributors: netweblogic
 Donate link: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
-Tested up to: 3.0.1
-Stable tag: 3.0.1
+Tested up to: 3.0.3
+Stable tag: 3.0.2
 
 Add smooth ajax login and registration effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -182,3 +182,6 @@ For further questions and answers (or to submit one yourself) go to our [http://
 * Fixed link problems for sub-directory blogs (using bloginfo('wpurl') now)
 * Added Albanian
 * Replace Spanish with revised version
+
+= 3.0.2 =
+* got rid of (hopefully all) php warnings

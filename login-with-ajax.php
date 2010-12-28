@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area. 
 Author: NetWebLogic
-Version: 3.0.1
+Version: 3.0.2
 Author URI: http://netweblogic.com/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -101,9 +101,9 @@ class LoginWithAjax {
 		if ( isset($_REQUEST["login-with-ajax"]) ) { //AJAX Request
 			$this->ajax();
 		}elseif ( isset($_REQUEST["login-with-ajax-widget"]) ) { //Widget Request via AJAX
-			$instance = ( $_REQUEST["template"] != '' ) ? array('template' => $_REQUEST["template"]) : array();
+			$instance = ( !empty($_REQUEST["template"]) ) ? array('template' => $_REQUEST["template"]) : array();
 			$instance['is_widget'] = false;
-			$instance['profile_link'] = $_REQUEST['lwa_profile_link'];
+			$instance['profile_link'] = ( !empty($_REQUEST["lwa_profile_link"]) ) ? $_REQUEST['lwa_profile_link']:0;
 			$this->widget( array(), $instance );
 			exit();
 		}elseif ( function_exists('register_widget') ){ //WP < 2.8 safety check
@@ -181,7 +181,7 @@ class LoginWithAjax {
 					$return['redirect'] = $redirect;
 				}
 				//If the widget should just update with ajax, then supply the URL here.
-				if( $this->data['no_login_refresh'] == 1 ){
+				if( !empty($this->data['no_login_refresh']) && $this->data['no_login_refresh'] == 1 ){
 					//Is this coming from a template?
 					$query_vars = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
 					$query_vars .= ($_REQUEST['lwa_profile_link'] == '1') ? "&lwa_profile_link=1" : '';
@@ -211,7 +211,7 @@ class LoginWithAjax {
 	 * @return string
 	 */
 	function register(){
-		if( '1' == $_REQUEST['lwa'] ) {
+		if( !empty($_REQUEST['lwa']) ) {
 			$return = array();
 			if ('POST' == $_SERVER['REQUEST_METHOD']) {
 				require_once( ABSPATH . WPINC . '/registration.php');
@@ -268,14 +268,14 @@ class LoginWithAjax {
 	
 	function getLogoutRedirect(){
 		$data = $this->data;
-		if($data['logout_redirect'] != ''){
+		if( !empty($data['logout_redirect']) ){
 			$redirect = $data['logout_redirect'];
 		}
 		if( strtolower(get_class($this->current_user)) == "wp_user" ){
 			//Do a redirect if necessary
 			$data = $this->data;
 			$user_role = array_shift($this->current_user->roles); //Checking for role-based redirects
-			if( isset($data["role_logout"][$user_role]) ){
+			if( !empty($data["role_logout"]) && is_array($data["role_logout"]) && isset($data["role_logout"][$user_role]) ){
 				$redirect = $data["role_logout"][$user_role];
 			}			
 		}
@@ -326,7 +326,7 @@ class LoginWithAjax {
 		$lwa_data['profile_link'] = ( $lwa_data['profile_link'] != false && $lwa_data['profile_link'] != "false" );
 		$is_widget = ( isset($lwa_data['is_widget']) ) ? ($lwa_data['is_widget'] != false && $lwa_data['is_widget'] != "false") : true ;
 		//Add template logic
-		$this->template = ( array_key_exists($lwa_data['template'], $this->templates) ) ? $lwa_data['template']:'default';
+		$this->template = ( !empty($lwa_data['template']) && array_key_exists($lwa_data['template'], $this->templates) ) ? $lwa_data['template']:'default';
 		//Choose the widget content to display.
 		if(is_user_logged_in()){
 			//Firstly check for template in theme with no template folder (legacy)
@@ -456,7 +456,7 @@ class LoginWithAjax {
 	}
 }
 //Add translation
-load_plugin_textdomain('login-with-ajax', "/wp-content/plugins/login-with-ajax/langs/");  
+load_plugin_textdomain('login-with-ajax', false, "login-with-ajax/langs");  
 
 //Include admin file if needed
 if(is_admin()){
@@ -467,7 +467,7 @@ include_once('login-with-ajax-widget.php');
 
 //Include pluggable functions file if user specifies in settings
 $lwa_data = get_option('lwa_data');
-if( $lwa_data['notification_override'] == '1' ){
+if( !empty($lwa_data['notification_override']) && $lwa_data['notification_override'] == '1' ){
 	include_once('pluggable.php');
 }
 

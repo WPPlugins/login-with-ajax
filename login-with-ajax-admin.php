@@ -22,7 +22,7 @@ class LoginWithAjaxAdmin{
 	function LoginWithAjaxAdmin() {
 		global $user_level;
 		add_action ( 'admin_menu', array (&$this, 'menus') );
-		if( $_GET['lwa_dismiss_notice'] == '1' ){
+		if( !empty($_GET['lwa_dismiss_notice']) && $_GET['lwa_dismiss_notice'] == '1' ){
 			update_option('lwa_notice', 1);
 		}elseif( get_option('lwa_notice') != 1 && $user_level == 10 ){
 			add_action('admin_notices', array(&$this, 'admin_notices') );			
@@ -30,7 +30,7 @@ class LoginWithAjaxAdmin{
 	}
 	
 	function menus(){
-		$page = add_options_page('Login With Ajax', 'Login With Ajax', 8, 'login-with-ajax', array(&$this,'options'));
+		$page = add_options_page('Login With Ajax', 'Login With Ajax', 'manage_options', 'login-with-ajax', array(&$this,'options'));
 		add_action('admin_head-'.$page, array(&$this,'options_head'));
 	}
 
@@ -65,7 +65,7 @@ class LoginWithAjaxAdmin{
 		add_option('lwa_data');
 		$lwa_data = array();	
 		
-		if( is_admin() and $_POST['lwasubmitted']==1 ){
+		if( is_admin() && !empty($_POST['lwasubmitted']) ){
 			//Build the array of options here
 			foreach ($_POST as $postKey => $postValue){
 				if( $postValue != '' && preg_match('/lwa_role_log(in|out)_/', $postKey) ){
@@ -85,7 +85,9 @@ class LoginWithAjaxAdmin{
 				}
 			}
 			update_option('lwa_data', $lwa_data);
-			update_option('lwa_notification_override',$_POST['lwa_notification_override']);
+			if( !empty($_POST['lwa_notification_override']) ){
+				update_option('lwa_notification_override',$_POST['lwa_notification_override']);
+			}
 			?>
 			<div class="updated"><p><strong><?php _e('Changes saved.'); ?></strong></p></div>
 			<?php
@@ -141,7 +143,7 @@ class LoginWithAjaxAdmin{
 									<td>
 										<select name="lwa_template"  style="margin:0px; padding:0px; width:auto;">
 						            		<?php foreach( array_keys($LoginWithAjax->templates) as $template ): ?>
-						            		<option <?php echo ($lwa_data['template'] == $template) ? 'selected="selected"':""; ?>><?php echo $template ?></option>
+						            		<option <?php echo (!empty($lwa_data['template']) && $lwa_data['template'] == $template) ? 'selected="selected"':""; ?>><?php echo $template ?></option>
 						            		<?php endforeach; ?>
 						            	</select>
 										<br />
@@ -155,7 +157,7 @@ class LoginWithAjaxAdmin{
 										<label><?php _e("Disable refresh upon login?", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_no_login_refresh" value='1' class='wide' <?php echo ( $lwa_data['no_login_refresh'] == '1' ) ? 'checked="checked"':''; ?> />
+										<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_no_login_refresh" value='1' class='wide' <?php echo ( !empty($lwa_data['no_login_refresh']) && $lwa_data['no_login_refresh'] == '1' ) ? 'checked="checked"':''; ?> />
 										<br />
 										<i><?php _e("If the user logs in and you check the button above, only the login widget will update itself without refreshing the page. Not a good idea if your site shows different content to users once logged in, as a refresh would be needed.", 'login-with-ajax'); ?></i> 
 										<i><?php _e("<strong>Experimental and not fully tested!</strong> please test and report any bugs on our forum.", 'login-with-ajax'); ?></i>
@@ -171,7 +173,7 @@ class LoginWithAjaxAdmin{
 										<label><?php _e("Global Login Redirect", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<input type="text" name="lwa_login_redirect" value='<?php echo $lwa_data['login_redirect'] ?>' class='wide' />
+										<input type="text" name="lwa_login_redirect" value='<?php echo (!empty($lwa_data['login_redirect'])) ? $lwa_data['login_redirect']:''; ?>' class='wide' />
 										<i><?php _e("If you'd like to send the user to a specific URL after login, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i>
 										<br/><i><strong><?php _e("New!", 'login-with-ajax'); ?></strong> <?php _e("Use %USERNAME% and it will be replaced with the username of person logging in.", 'login-with-ajax'); ?></i> 
 									</td>
@@ -181,7 +183,7 @@ class LoginWithAjaxAdmin{
 										<label><?php _e("Global Logout Redirect", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<input type="text" name="lwa_logout_redirect" value='<?php echo $lwa_data['logout_redirect'] ?>' class='wide' />
+										<input type="text" name="lwa_logout_redirect" value='<?php echo (!empty($lwa_data['logout_redirect'])) ? $lwa_data['logout_redirect']:''; ?>' class='wide' />
 										<i><?php _e("If you'd like to send the user to a specific URL after logout, enter it here (e.g. http://wordpress.org/)", 'login-with-ajax'); ?></i>
 										<br /><i><strong><?php _e("New!", 'login-with-ajax'); ?></strong> <?php _e("Enter %LASTURL% to send the user back to the page they were previously on.", 'login-with-ajax'); ?></i> 
 									</td>
@@ -197,7 +199,7 @@ class LoginWithAjaxAdmin{
 										//Taken from /wp-admin/includes/template.php Line 2715  
 										$editable_roles = get_editable_roles();		
 										foreach( $editable_roles as $role => $details ) {
-											$role_login = ( is_array($lwa_data['role_login']) && array_key_exists($role, $lwa_data['role_login']) ) ? $lwa_data['role_login'][$role]:''
+											$role_login = ( !empty($lwa_data['role_login']) && is_array($lwa_data['role_login']) && array_key_exists($role, $lwa_data['role_login']) ) ? $lwa_data['role_login'][$role]:''
 											?>
 											<tr>
 												<td class="col"><?php echo translate_user_role($details['name']) ?></td>
@@ -220,7 +222,7 @@ class LoginWithAjaxAdmin{
 										//Taken from /wp-admin/includes/template.php Line 2715  
 										$editable_roles = get_editable_roles();		
 										foreach( $editable_roles as $role => $details ) {
-											$role_logout = ( is_array($lwa_data['role_logout']) && array_key_exists($role, $lwa_data['role_logout']) ) ? $lwa_data['role_logout'][$role]:''
+											$role_logout = ( !empty($lwa_data['role_logout']) && is_array($lwa_data['role_logout']) && array_key_exists($role, $lwa_data['role_logout']) ) ? $lwa_data['role_logout'][$role]:''
 											?>
 											<tr>
 												<td class='col'><?php echo translate_user_role($details['name']) ?></td>
@@ -246,7 +248,7 @@ class LoginWithAjaxAdmin{
 										<label><?php _e("Override Default Email?", 'login-with-ajax'); ?></label>
 									</td>
 									<td>
-										<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_notification_override" value='1' class='wide' <?php echo ( $lwa_data['notification_override'] == '1' ) ? 'checked="checked"':''; ?> />
+										<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_notification_override" value='1' class='wide' <?php echo ( !empty($lwa_data['notification_override']) && $lwa_data['notification_override'] == '1' ) ? 'checked="checked"':''; ?> />
 									</td>
 								</tr>
 								<tr valign="top">
@@ -255,11 +257,11 @@ class LoginWithAjaxAdmin{
 									</td>
 									<td>
 										<?php 
-										if($lwa_data['notification_subject'] == ''){
+										if(empty($lwa_data['notification_subject'])){
 											$lwa_data['notification_subject'] = __('Your registration at %BLOGNAME%', 'login-with-ajax');
 										}
 										?>
-										<input type="text" name="lwa_notification_subject" value='<?php echo $lwa_data['notification_subject'] ?>' class='wide' />
+										<input type="text" name="lwa_notification_subject" value='<?php echo (!empty($lwa_data['notification_subject'])) ? $lwa_data['notification_subject'] : ''; ?>' class='wide' />
 										<i><?php _e("<code>%USERNAME%</code> will be replaced with a username.", 'login-with-ajax'); ?></i><br />
 										<i><?php _e("<code>%PASSWORD%</code> will be replaced with the user's password.", 'login-with-ajax'); ?></i><br />
 										<i><?php _e("<code>%BLOGNAME%</code> will be replaced with the name of your blog.", 'login-with-ajax'); ?></i>
@@ -272,7 +274,7 @@ class LoginWithAjaxAdmin{
 									</td>
 									<td>
 										<?php 
-										if($lwa_data['notification_message'] == ''){
+										if( empty($lwa_data['notification_message']) ){
 											$lwa_data['notification_message'] = __('Thanks for signing up to our blog. 
 
 You can login with the following credentials by visiting %BLOGURL%
