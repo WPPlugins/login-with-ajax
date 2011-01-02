@@ -30,6 +30,7 @@
                         <input type="password" name="pwd" id="lwa_user_pass" class="input" value="" />
                     </td>
                 </tr>
+                <tr><td colspan="2"><?php do_action('login_form'); ?></td></tr>
                 <tr id="LoginWithAjax_Submit">
                     <td id="LoginWithAjax_SubmitButton">
                         <input type="submit" name="wp-submit" id="lwa_wp-submit" value="<?php _e('Log In'); ?>" tabindex="100" />

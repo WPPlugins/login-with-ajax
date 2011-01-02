@@ -29,7 +29,8 @@
 
 /*Default Template*/
 #LoginWithAjax_Register.default { background-color:#fff; color:#333; display:none; width:350px; padding:15px; text-align:left;  border:2px solid #333; opacity:0.8; -moz-border-radius:6px; -webkit-border-radius:6px; -moz-box-shadow: 0 0 50px #ccc; -webkit-box-shadow: 0 0 50px #ccc; }
-#LoginWithAjax_Register.default h4 { font-size:16px; margin:0px; padding:0px; }	
+#LoginWithAjax_Register.default h4 { font-size:16px; margin:0px; padding:0px; }
+#LoginWithAjax_Register form { overflow:auto; height:400px; }
 #LoginWithAjax_Register.default .close { background:url(close.png) 0px 0px no-repeat  !important; position:absolute; right:-15px; top:-15px; cursor:pointer; height:35px; width:35px; border:none; padding:0px; margin:0px; }
 #LoginWithAjax_Register.default #wp-submit { display:block; clear:both; }
 
