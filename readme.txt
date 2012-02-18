@@ -3,8 +3,8 @@ Contributors: netweblogic
 Donate link: http://netweblogic.com/wordpress/plugins/login-with-ajax/
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 Requires at least: 2.8
-Tested up to: 3.0.4
-Stable tag: 3.0.3
+Tested up to: 3.3.1
+Stable tag: 3.0.4
 
 Add smooth ajax login and registration effects to your blog and choose where users get redirected upon login/logout. Supports SSL, MU, and BuddyPress.
 
@@ -51,6 +51,7 @@ Here's a list of currently translated languages. Translations that have been sub
 * Albanian - [http://blogu.programeshqip.org/](Besnik Bleta)
 * Spanish - Myself and [http://e-rgonomy.com](Danilo Casati)
 * Hungarian - Lorinc Borda
+* Japanese - [http://riuiski.com](Ryuei Sasaki)
 
 == Installation ==
 
@@ -72,6 +73,7 @@ You can use the shortcode [login-with-ajax] or [lwa] and template tag login_with
 
 * is_widget='true'|'false' - By default it's set to false, if true it uses the $before_widget/$after_widget variables.
 * profile_link='true'|'false' - By default it's set to false, if true, a profile link to wp-admin appears.
+* register='true'|'false' - By default it's set to false, if true, a rgistration link appears, providing you have registration enabled.
 
 = SSL Logins =
 
@@ -89,7 +91,7 @@ You can customize the html widgets in an upgrade-safe manner. Firstly, you need 
 * There is a zip file inside the widget folder with a few extra theme folders, they are not fully maintained each release, but should work.
 * When a user is logged out, the widget_out.php will be shown, otherwise widget_in.php. These are located in the template folder.
 
-For example, if you wanted to change some text on the default theme, you could simply copy wp-content/plugins/login-with-ajax/widget/default to wp-content/themes/yourtheme/plugins/login-with-ajax/default and then just edit the files as needed. 
+For example, if you wanted to change some text on the default theme, you could simply copy wp-content/plugins/login-with-ajax/widget/default to wp-content/themes/yourtheme/plugins/login-with-ajax/default and then just edit the files as needed.
 
 If you need to change the JS or CSS, copy the javascript file over to wp-content/themes/yourtheme/plugins/login-with-ajax/ (not within the template file) and edit accordingly.
 
@@ -113,7 +115,13 @@ The Javascript ajax magic relies on the id names within the template files, if y
 
 == Frequently Asked Questions ==
 
-= How can I customize the login widget =
+= The registration link doesn't show! What's wrong? =
+Before you start troubleshooting, make sure your blog has registrations enabled via the admin area (Settings > General) and that your widget has the registration link box checked.
+
+= AJAX Registrations don't work! What's wrong? =
+Firstly, you should make sure that you can register via the normal wp-admin login, if something goes wrong there the problem is not login with ajax. Please note that currently there is no AJAX registration with BuddyPress due to it rewriting the login area (this will be resolved soon).
+
+= How can I customize the login widget? =
 See the notes section about customizing a widget.
 
 = How do I use SSL with this plugin? =
@@ -122,7 +130,7 @@ Yes, see the notes section.
 = Do you have a shortcode or template tag? =
 Yes, see the notes section.
 
-For further questions and answers (or to submit one yourself) go to our [http://netweblogic.com/forums/](support forums). 
+For further questions and answers (or to submit one yourself) go to our [http://netweblogic.com/forums/](support forums).
 
 
 == Changelog ==
@@ -193,3 +201,9 @@ For further questions and answers (or to submit one yourself) go to our [http://
 = 3.0.3 =
 * scrollbar issue in default widget
 * added hungarian
+
+= 3.0.4 =
+* updated russian translation
+* added japanese
+* updated iranian
+* added registration attribute to template tags/shortcode
