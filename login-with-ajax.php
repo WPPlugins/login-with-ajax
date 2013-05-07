@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://wordpress.org/extend/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area.
 Author: Marcus Sykes
-Version: 3.1
+Version: 3.1.1
 Author URI: http://msyk.es
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -90,25 +90,20 @@ class LoginWithAjax {
 		self::$url_remember = self::template_link(site_url('wp-login.php?action=lostpassword', 'login_post'));
 
 		//Make decision on what to display
-		if ( !empty($_REQUEST["login-with-ajax"]) || !empty($_REQUEST["lwa"]) ) { //AJAX Request
-		    $_REQUEST["login-with-ajax"] = !empty($_REQUEST["login-with-ajax"]) ? $_REQUEST["login-with-ajax"]:'register'; //backward compat for previously lwa = register
-			self::ajax();
+		if ( !empty($_REQUEST["lwa"]) ) { //AJAX Request
+		    self::ajax();
 		}elseif ( isset($_REQUEST["login-with-ajax-widget"]) ) { //Widget Request via AJAX
 			$instance = ( !empty($_REQUEST["template"]) ) ? array('template' => $_REQUEST["template"]) : array();
-			$instance['is_widget'] = false;
 			$instance['profile_link'] = ( !empty($_REQUEST["lwa_profile_link"]) ) ? $_REQUEST['lwa_profile_link']:0;
 			self::widget( $instance );
 			exit();
-		}elseif ( function_exists('register_widget') ){ //WP < 2.8 safety check
-			$plugin_url = path_join(WP_PLUGIN_URL, basename( dirname( __FILE__ ) ));
+		}else{
 			//Enqueue scripts - Only one script enqueued here.... theme JS takes priority, then default JS
 			if( !is_admin() ) {
-				wp_enqueue_script( "login-with-ajax", self::locate_template_url('login-with-ajax.js'), array( 'jquery' ) );
+			    $js_url = defined('WP_DEBUG') && WP_DEBUG ? 'login-with-ajax.source.js':'login-with-ajax.js';
+				wp_enqueue_script( "login-with-ajax", self::locate_template_url($js_url), array( 'jquery' ) );
 				wp_enqueue_style( "login-with-ajax", self::locate_template_url('widget.css') );
 			}
-
-			//Register widget
-			register_widget("LoginWithAjaxWidget");
 
 			//Add logout/in redirection
 			add_action('wp_logout', 'LoginWithAjax::logoutRedirect');
@@ -117,6 +112,12 @@ class LoginWithAjax {
 			add_shortcode('login-with-ajax', 'LoginWithAjax::shortcode');
 			add_shortcode('lwa', 'LoginWithAjax::shortcode');
 		}
+	}
+	
+	public static function widgets_init(){
+		//Include and register widget
+		include_once('login-with-ajax-widget.php');
+		register_widget("LoginWithAjaxWidget");
 	}
 
 	/*
@@ -134,6 +135,7 @@ class LoginWithAjax {
 				$return = self::remember();
 				break;
 			case 'register': //Remember the password
+			default: // backwards-compatible with templates where lwa = registration
 			    $return = self::register();
 			    break;
 		}
@@ -387,7 +389,13 @@ class LoginWithAjax {
 
 	public static function shortcode($atts){
 		ob_start();
-		self::widget(shortcode_atts($atts));
+		$defaults = array(
+			'profile_link' => true,
+			'template' => 'default',
+			'registration' => true,
+			'remember' => true
+		);
+		self::widget(shortcode_atts($defaults, $atts));
 		return ob_get_clean();
 	}
 
@@ -471,7 +479,8 @@ class LoginWithAjax {
 	}	
 }
 //Set when to init this class
-add_action( 'widgets_init', 'LoginWithAjax::init' );
+add_action( 'init', 'LoginWithAjax::init' );
+add_action( 'widgets_init', 'LoginWithAjax::widgets_init' );
 
 //Add translation
 function lwa_load_plugin_textdomain(){
@@ -483,8 +492,6 @@ add_action('plugins_loaded','lwa_load_plugin_textdomain');
 if(is_admin()){
 	include_once('login-with-ajax-admin.php');
 }
-//Include widget
-include_once('login-with-ajax-widget.php');
 
 //Include pluggable functions file if user specifies in settings
 $lwa_data = get_option('lwa_data');
@@ -494,7 +501,7 @@ if( !empty($lwa_data['notification_override']) && $lwa_data['notification_overri
 
 //Template Tag
 function login_with_ajax($atts = ''){
-	$atts = shortcode_parse_atts($atts);
+    if( !array($atts) ) $atts = shortcode_parse_atts($atts);
 	echo LoginWithAjax::shortcode($atts);
 }
 ?>

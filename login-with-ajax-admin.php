@@ -124,8 +124,7 @@ class LoginWithAjaxAdmin{
 						<div class="handlediv" title="Click to toggle"></div>
 						<h3 class="hndle">Translating</h3>
 						<div class="inside">
-							<p>If you'd like to translate this plugin, the language files are in the langs folder.</p>
-							<p>Please email any translations to wp.plugins@netweblogic.com and we'll incorporate it into the plugin.</p>
+							<p>Translations are done by volunteers, see our new <a href="http://translate.netweblogic.com/projects/login-with-ajax">translation site</a> to join in or to add a new langauge!</p>
 						</div>
 					</div>
 				</div>

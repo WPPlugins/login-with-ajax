@@ -9,6 +9,7 @@ class LoginWithAjaxWidget extends WP_Widget {
     		'template' => 'default',
     		'profile_link' => 1,
     		'registration' => 1,
+    		'remember' => 1
     	);
     	$widget_ops = array('description' => __( "Login widget with AJAX capabilities.", 'login-with-ajax') );
         parent::WP_Widget(false, $name = 'Login With Ajax', $widget_ops);	
@@ -16,6 +17,7 @@ class LoginWithAjaxWidget extends WP_Widget {
 
     /** @see WP_Widget::widget */
     function widget($args, $instance) {
+    	$instance = array_merge($this->defaults, $instance);
         echo $args['before_widget'];
     	if( !empty($instance['title']) ){
 		    echo $args['before_title'];
@@ -32,7 +34,7 @@ class LoginWithAjaxWidget extends WP_Widget {
     function update($new_instance, $old_instance) {
     	foreach($this->defaults as $key => $value){
     		if( !isset($new_instance[$key]) ){
-    			$new_instance[$key] = $value;
+    			$new_instance[$key] = false;
     		}
     	}
     	return $new_instance;
@@ -49,6 +51,10 @@ class LoginWithAjaxWidget extends WP_Widget {
             <p>
             	<label for="<?php echo $this->get_field_id('profile_link'); ?>"><?php _e('Show profile link?', 'login-with-ajax'); ?> </label>
                 <input id="<?php echo $this->get_field_id('profile_link'); ?>" name="<?php echo $this->get_field_name('profile_link'); ?>" type="checkbox" value="1" <?php echo !empty($instance['profile_link']) ? 'checked="checked"':""; ?> />
+			</p>
+            <p>
+            	<label for="<?php echo $this->get_field_id('remember'); ?>"><?php _e('Recover Password?', 'login-with-ajax'); ?> </label>
+                <input id="<?php echo $this->get_field_id('remember'); ?>" name="<?php echo $this->get_field_name('remember'); ?>" type="checkbox" value="1" <?php echo !empty($instance['remember']) ? 'checked="checked"':""; ?> />
 			</p>
             <p>
             	<label for="<?php echo $this->get_field_id('registration'); ?>"><?php _e('AJAX Registration?', 'login-with-ajax'); ?> </label>

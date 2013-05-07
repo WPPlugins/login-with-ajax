@@ -27,18 +27,22 @@
 		<div class="lwa-links">
 			<input name="rememberme" type="checkbox" class="lwa-rememberme" value="forever" /> <label><?php esc_html_e( 'Remember Me','login-with-ajax' ) ?></label>
 			<br />
+        	<?php if( !empty($lwa_data['remember']) ): ?>
 			<a class="lwa-links-remember" href="<?php echo esc_attr(LoginWithAjax::$url_remember); ?>" title="<?php esc_attr_e('Password Lost and Found','login-with-ajax') ?>"><?php esc_attr_e('Lost your password?','login-with-ajax') ?></a>
-			<?php if ( get_option('users_can_register') ) : ?>
+			<?php endif; ?>
+			<?php if ( get_option('users_can_register') && !empty($lwa_data['registration']) ) : ?>
 			<br />  
 			<a href="<?php echo esc_attr(LoginWithAjax::$url_register); ?>" class="lwa-links-register-inline"><?php esc_html_e('Register','login-with-ajax'); ?></a>
 			<?php endif; ?>
 		</div>
 	</form>
+	<?php if( !empty($lwa_data['remember']) ): ?>
 	<form name="lwa-remember" class="lwa-remember" action="<?php echo esc_attr(LoginWithAjax::$url_remember); ?>" method="post" style="display:none;">
 		<p><strong><?php esc_html_e("Forgotten Password",'login-with-ajax'); ?></strong></p>
 		<div class="lwa-remember-email">  
 			<?php $msg = __("Enter username or email",'login-with-ajax'); ?>
-			<input type="text" name="user_login" id="lwa_user_remember" value="<?php echo esc_attr($msg); ?>" onfocus="if(this.value == '<?php echo esc_attr($msg); ?>'){this.value = '';}" onblur="if(this.value == ''){this.value = '<?php echo esc_attr($msg); ?>'}" />   
+			<input type="text" name="user_login" id="lwa_user_remember" value="<?php echo esc_attr($msg); ?>" onfocus="if(this.value == '<?php echo esc_attr($msg); ?>'){this.value = '';}" onblur="if(this.value == ''){this.value = '<?php echo esc_attr($msg); ?>'}" />
+			<?php do_action('lostpassword_form'); ?>
 		</div>
 		<div class="lwa-submit-button">
 			<input type="submit" value="<?php esc_attr_e("Get New Password", 'login-with-ajax'); ?>" />
@@ -46,6 +50,7 @@
 			<input type="hidden" name="login-with-ajax" value="remember" />         
 		</div>
 	</form>
+	<?php endif; ?>
 	<?php if ( $lwa_data['registration'] == true ) : ?>
 	<div class="lwa-register" style="display:none;" >
 		<form name="registerform" id="registerform" action="<?php echo esc_attr(LoginWithAjax::$url_register); ?>" method="post">

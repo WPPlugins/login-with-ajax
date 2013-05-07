@@ -19,6 +19,7 @@ form.lwa-form, form.lwa-remember, div.lwa-register form { position:relative; }
 
 /*Logged In CSS*/
 .lwa-avatar { width:60px; padding-right:10px; }
+.lwa-info { text-transform:lowercase; }
 
 /*Forgotten password*/
 .lwa-remember { margin-top:10px; display:none; }

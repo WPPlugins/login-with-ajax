@@ -35,7 +35,9 @@
                     <td class="lwa-submit-links">
                         <input name="rememberme" type="checkbox" class="lwa-rememberme" value="forever" /> <label><?php esc_html_e( 'Remember Me','login-with-ajax' ) ?></label>
                         <br />
-                        <a class="lwa-links-remember" href="<?php echo esc_attr(LoginWithAjax::$url_remember); ?>" title="<?php esc_attr_e('Password Lost and Found', 'login-with-ajax') ?>"><?php esc_html_e('Lost your password?', 'login-with-ajax') ?></a>
+						<?php if( !empty($lwa_data['remember']) ): ?>
+						<a class="lwa-links-remember" href="<?php echo esc_attr(LoginWithAjax::$url_remember); ?>" title="<?php esc_attr_e('Password Lost and Found','login-with-ajax') ?>"><?php esc_attr_e('Lost your password?','login-with-ajax') ?></a>
+						<?php endif; ?>
                         <?php if ( get_option('users_can_register') && !empty($lwa_data['registration']) ) : ?>
 						<br />
 						<a href="<?php echo esc_attr(LoginWithAjax::$url_register); ?>" class="lwa-links-register lwa-links-modal"><?php esc_html_e('Register','login-with-ajax') ?></a>
@@ -44,6 +46,7 @@
                 </tr>
             </table>
         </form>
+        <?php if( !empty($lwa_data['remember']) ): ?>
         <form class="lwa-remember" action="<?php echo esc_attr(LoginWithAjax::$url_remember) ?>" method="post" style="display:none;">
         	<span class="lwa-status"></span>
             <table>
@@ -68,6 +71,7 @@
                 </tr>
             </table>
         </form>
+        <?php endif; ?>
 		<?php if( get_option('users_can_register') && !empty($lwa_data['registration']) ): ?>
 		<div class="lwa-register lwa-register-default lwa-modal" style="display:none;">
 			<h4><?php esc_html_e('Register For This Site','login-with-ajax') ?></h4>
