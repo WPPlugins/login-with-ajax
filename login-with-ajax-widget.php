@@ -6,6 +6,7 @@ class LoginWithAjaxWidget extends WP_Widget {
     function LoginWithAjaxWidget() {
     	$this->defaults = array(
     		'title' => __('Log In','login-with-ajax'),
+    		'title_loggedin' => __( 'Hi', 'login-with-ajax' ).' %username%',
     		'template' => 'default',
     		'profile_link' => 1,
     		'registration' => 1,
@@ -19,10 +20,16 @@ class LoginWithAjaxWidget extends WP_Widget {
     function widget($args, $instance) {
     	$instance = array_merge($this->defaults, $instance);
         echo $args['before_widget'];
-    	if( !empty($instance['title']) ){
+    	if( !is_user_logged_in() && !empty($instance['title']) ){
 		    echo $args['before_title'];
 		    echo '<span class="lwa-title">';
 		    echo apply_filters('widget_title',$instance['title'], $instance, $this->id_base);
+		    echo '</span>';
+		    echo $args['after_title'];
+    	}elseif( is_user_logged_in() && !empty($instance['title_loggedin']) ) {
+		    echo $args['before_title'];
+		    echo '<span class="lwa-title">';
+		    echo str_replace('%username%', LoginWithAjax::$current_user->display_name, $instance['title_loggedin']);
 		    echo '</span>';
 		    echo $args['after_title'];
     	}
@@ -45,8 +52,12 @@ class LoginWithAjaxWidget extends WP_Widget {
     	$instance = array_merge($this->defaults, $instance);
         ?>
 			<p>
-				<label for="<?php echo $this->get_field_id('title'); ?>"><?php _e('Title', 'dbem'); ?>: </label>
+				<label for="<?php echo $this->get_field_id('title'); ?>"><?php echo sprintf(__('Title (%s)', 'login-with-ajax'),__('Logged In','login-with-ajax')); ?>: </label>
 				<input type="text" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" value="<?php echo esc_attr($instance['title']); ?>" />
+			</p>
+			<p>
+				<label for="<?php echo $this->get_field_id('title_loggedin'); ?>"><?php echo sprintf(__('Title (%s)', 'login-with-ajax'),__('Logged Out','login-with-ajax')); ?>: </label>
+				<input type="text" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title_loggedin'); ?>" value="<?php echo esc_attr($instance['title_loggedin']); ?>" />
 			</p>
             <p>
             	<label for="<?php echo $this->get_field_id('profile_link'); ?>"><?php _e('Show profile link?', 'login-with-ajax'); ?> </label>

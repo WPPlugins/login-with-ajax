@@ -30,6 +30,7 @@
 	                        <input type="password" name="pwd" id="lwa_user_pass" class="input" value="" />
 	                    </td>
 	                </tr>
+                	<tr><td colspan="2"><?php do_action('login_form'); ?></td></tr>
 	                <tr class="lwa-submit">
 	                    <td class="lwa-submit-button">
 	                        <input type="submit" name="wp-submit" class="lwa-wp-submit" value="<?php esc_attr_e('Log In','login-with-ajax'); ?>" tabindex="100" />

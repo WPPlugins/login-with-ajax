@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://wordpress.org/extend/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area.
 Author: Marcus Sykes
-Version: 3.1.1
+Version: 3.1.2
 Author URI: http://msyk.es
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -163,8 +163,8 @@ class LoginWithAjax {
 				//If the widget should just update with ajax, then supply the URL here.
 				if( !empty(self::$data['no_login_refresh']) && self::$data['no_login_refresh'] == 1 ){
 					//Is this coming from a template?
-					$query_vars = ($_GET['template'] != '') ? "&template={$_GET['template']}" : '';
-					$query_vars .= ($_REQUEST['lwa_profile_link'] == '1') ? "&lwa_profile_link=1" : '';
+					$query_vars = ( !empty($_REQUEST['template']) ) ? "&template={$_REQUEST['template']}" : '';
+					$query_vars .= ( !empty($_REQUEST['lwa_profile_link']) ) ? "&lwa_profile_link=1" : '';
 					$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";
 					$return['message'] = __("Login successful, updating...",'login-with-ajax');
 				}
@@ -495,7 +495,7 @@ if(is_admin()){
 
 //Include pluggable functions file if user specifies in settings
 $lwa_data = get_option('lwa_data');
-if( !empty($lwa_data['notification_override']) && $lwa_data['notification_override'] == '1' ){
+if( !empty($lwa_data['notification_override']) ){
 	include_once('pluggable.php');
 }
 

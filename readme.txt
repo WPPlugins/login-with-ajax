@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: login, ajax, ajax login, registration, redirect redirect, buddypress, multi site, sidebar, admin, widget
 Requires at least: 3.1
 Tested up to: 3.5.1
-Stable tag: 3.1.1
+Stable tag: 3.1.2
 
 Add smooth ajax login/registration effects and choose where users get redirected upon log in/out. Supports SSL, MultiSite, and BuddyPress.
 
@@ -53,7 +53,7 @@ Here's a list of currently translated languages. Translations that have been sub
 * Japanese - [Ryuei Sasaki](http://riuiski.com)
 * Arabic (SA) - Adel Madshel
 * Persian - [Mohammad Hosein Ameri](http://khandoon.ir/)
-* Slovak - Google :/
+* Afrikaans - [Johnny Dunhin](http://helpendehand.co.za)
 
 == Installation ==
 
@@ -153,7 +153,16 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 
 == Changelog ==
-= 3.1 =
+
+= 3.1.2 =
+* updated Russian, Swedish and POT language files
+* added Afrikaans translation
+* added login_form action to divs-only and modal templates,
+* fixed php warning in login-with-ajax.php
+* fixed custom registration email not working since 3.1
+* fixed logged in 'hi' title not showing up and is now configurable in widget settings
+
+= 3.1.1 =
 * fixed graceful fallback for themes with broken JS
 * added loading of source JS if WP_DEBUG is enabled
 * moved reveal.js source code into source js file

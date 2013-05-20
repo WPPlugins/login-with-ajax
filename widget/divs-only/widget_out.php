@@ -17,6 +17,10 @@
 			<label><?php esc_html_e( 'Password','login-with-ajax' ) ?></label>
 			<input type="password" name="pwd" id="lwa_user_pass" class="input" />
 		</div>
+		
+		<div class="lwa-login_form">
+			<?php do_action('login_form'); ?>
+		</div>
    
 		<div class="lwa-submit-button">
 			<input type="submit" name="wp-submit" id="lwa_wp-submit" value="<?php esc_attr_e('Log In','login-with-ajax'); ?>" tabindex="100" />
