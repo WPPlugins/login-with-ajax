@@ -7,6 +7,7 @@
 ?>
 	<div class="lwa lwa-default"><?php //class must be here, and if this is a template, class name should be that of template directory ?>
         <form class="lwa-form" action="<?php echo esc_attr(LoginWithAjax::$url_login); ?>" method="post">
+        	<div>
         	<span class="lwa-status"></span>
             <table>
                 <tr class="lwa-username">
@@ -45,9 +46,11 @@
                     </td>
                 </tr>
             </table>
+            </div>
         </form>
         <?php if( !empty($lwa_data['remember']) ): ?>
         <form class="lwa-remember" action="<?php echo esc_attr(LoginWithAjax::$url_remember) ?>" method="post" style="display:none;">
+        	<div>
         	<span class="lwa-status"></span>
             <table>
                 <tr>
@@ -70,6 +73,7 @@
                     </td>
                 </tr>
             </table>
+            </div>
         </form>
         <?php endif; ?>
 		<?php if( get_option('users_can_register') && !empty($lwa_data['registration']) ): ?>
@@ -77,6 +81,7 @@
 			<h4><?php esc_html_e('Register For This Site','login-with-ajax') ?></h4>
 			<p><em class="lwa-register-tip"><?php esc_html_e('A password will be e-mailed to you.','login-with-ajax') ?></em></p>
 			<form class="lwa-register-form" action="<?php echo esc_attr(LoginWithAjax::$url_register); ?>" method="post">
+				<div>
 				<span class="lwa-status"></span>
 				<p class="lwa-username">
 					<label><?php esc_html_e('Username','login-with-ajax') ?><br />
@@ -92,6 +97,7 @@
 					<input type="submit" name="wp-submit" id="wp-submit" class="button-primary" value="<?php esc_attr_e('Register', 'login-with-ajax'); ?>" tabindex="100" />
 				</p>
 		        <input type="hidden" name="login-with-ajax" value="register" />
+		        </div>
 			</form>
 		</div>
 		<?php endif; ?>
