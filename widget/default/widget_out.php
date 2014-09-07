@@ -32,6 +32,9 @@
                         <input type="submit" name="wp-submit" id="lwa_wp-submit" value="<?php esc_attr_e('Log In', 'login-with-ajax'); ?>" tabindex="100" />
                         <input type="hidden" name="lwa_profile_link" value="<?php echo esc_attr($lwa_data['profile_link']); ?>" />
                         <input type="hidden" name="login-with-ajax" value="login" />
+						<?php if( !empty($lwa_data['redirect']) ): ?>
+						<input type="hidden" name="redirect_to" value="<?php echo esc_url($lwa_data['redirect']); ?>" />
+						<?php endif; ?>
                     </td>
                     <td class="lwa-submit-links">
                         <input name="rememberme" type="checkbox" class="lwa-rememberme" value="forever" /> <label><?php esc_html_e( 'Remember Me','login-with-ajax' ) ?></label>

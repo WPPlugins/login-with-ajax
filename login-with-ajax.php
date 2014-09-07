@@ -4,7 +4,7 @@ Plugin Name: Login With Ajax
 Plugin URI: http://wordpress.org/extend/plugins/login-with-ajax/
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area.
 Author: Marcus Sykes
-Version: 3.1.2
+Version: 3.1.4
 Author URI: http://msyk.es
 Tags: Login, Ajax, Redirect, BuddyPress, MU, WPMU, sidebar, admin, widget
 
@@ -139,6 +139,7 @@ class LoginWithAjax {
 			    $return = self::register();
 			    break;
 		}
+		@header( 'Content-Type: application/javascript; charset=UTF-8', true ); //add this for HTTP -> HTTPS requests which assume it's a cross-site request
 		echo self::json_encode(apply_filters('lwa_ajax_'.$_REQUEST["login-with-ajax"], $return));
 		exit();
 	}
@@ -158,6 +159,7 @@ class LoginWithAjax {
 				$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
 				//Do a redirect if necessary
 				$redirect = self::getLoginRedirect(self::$current_user);
+				if( !empty($_REQUEST['redirect_to']) ) $redirect= wp_sanitize_redirect($_REQUEST['redirect_to']);
 				if( $redirect != '' ){
 					$return['redirect'] = $redirect;
 				}
@@ -399,6 +401,7 @@ class LoginWithAjax {
 			'profile_link' => true,
 			'template' => 'default',
 			'registration' => true,
+			'redirect' => true,
 			'remember' => true
 		);
 		self::widget(shortcode_atts($defaults, $atts));

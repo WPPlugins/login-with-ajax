@@ -3,7 +3,7 @@ Contributors: netweblogic
 Tags: login, ajax, ajax login, registration, redirect redirect, buddypress, multi site, sidebar, admin, widget
 Requires at least: 3.1
 Tested up to: 4.0
-Stable tag: 3.1.3
+Stable tag: 3.1.4
 License: GPLv2 or later
 
 Add smooth ajax login/registration effects and choose where users get redirected upon log in/out. Supports SSL, MultiSite, and BuddyPress.
@@ -97,6 +97,8 @@ You can use the [shortcode](http://codex.wordpress.org/Shortcode) [login-with-aj
  * If this template directory exists, this template will be used. Default is 'default' template.
 * remember - (1 or 0)
  * If value is 1 (default), a remember password link appears for password recovery
+* redirect
+ * Successful logins are redirected to this URL 
  
 = SSL Logins =
 
@@ -162,6 +164,9 @@ For further questions and answers (or to submit one yourself) go to our [http://
 
 
 == Changelog ==
+= 3.1.4 =
+* fixed MIME type errors between HTTP <> HTTPS ajax requests,
+* added redirect shortcode attribute
 
 = 3.1.3 =
 * fixed JS/CSS file overriding problems
@@ -175,6 +180,7 @@ For further questions and answers (or to submit one yourself) go to our [http://
 * fixed HTML validation issues in widgets
 * added error fallback during ajax request
 * added new icons and headers for wordpress.org plugin pages
+* added redirect shortcode attribute for custom redirect
 
 = 3.1.2 =
 * updated Russian, Swedish and POT language files
