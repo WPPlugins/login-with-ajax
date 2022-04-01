@@ -1,10 +1,10 @@
-=== Login With Ajax ===
+﻿=== Login With Ajax ===
 Contributors: netweblogic
 Tags: login, ajax, ajax login, registration, redirect redirect, buddypress, multi site, sidebar, admin, widget
 Text Domain: login-with-ajax
 Requires at least: 4.8
-Tested up to: 5.6
-Stable tag: 3.1.10
+Tested up to: 5.7
+Stable tag: 3.1.11
 Requires PHP: 5.2
 License: GPLv2 or later
 
@@ -163,6 +163,9 @@ For further questions and answers (or to submit one yourself) go to our [https:/
 
 
 == Changelog ==
+= 3.1.11 =
+* replaced deprecated JS functions due to jQuery 3.5 transition in WordPress 5.6-7
+
 = 3.1.10 =
 * fixed bug where login via wp-admin is not possible when %LASTURL% is the default redirect action
 

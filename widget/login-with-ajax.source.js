@@ -86,7 +86,7 @@ jQuery(document).ready( function($) {
 		}
 	});
 	//Register
-	$('.lwa-links-register-inline').click(function(event){
+	$('.lwa-links-register-inline').on('click', function(event){
 		var register_form = $(this).parents('.lwa').find('.lwa-register');
 		if( register_form.length > 0 ){
 			event.preventDefault();
@@ -94,7 +94,7 @@ jQuery(document).ready( function($) {
 			$(this).parents('.lwa').find('.lwa-remember').hide('slow');
 		}
 	});
-	$('.lwa-links-register-inline-cancel').click(function(event){
+	$('.lwa-links-register-inline-cancel').on('click', function(event){
 		event.preventDefault();
 		$(this).parents('.lwa-register').hide('slow');
 	});
@@ -125,7 +125,7 @@ jQuery(document).ready( function($) {
 			//Login Failed
 			statusElement.removeClass('lwa-status-confirm').addClass('lwa-status-invalid').html(data.error); //modify status content
 			//We assume a link in the status message is for a forgotten password
-			statusElement.find('a').click( function(event){
+			statusElement.find('a').on('click', function(event){
 				var remember_form = $(this).parents('.lwa').find('form.lwa-remember');
 				if( remember_form.length > 0 ){
 					event.preventDefault();
@@ -285,7 +285,7 @@ jQuery(document).ready( function($) {
 					modal.trigger('reveal:close')
 				});
 			}
-			$('body').keyup(function(e) {
+			$('body').on('keyup', function(e) {
 				if(e.which===27){ modal.trigger('reveal:close'); } // 27 is the keycode for the Escape key
 			});
 
