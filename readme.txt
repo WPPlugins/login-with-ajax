@@ -1,14 +1,14 @@
-﻿=== Login With Ajax ===
+﻿=== Login With Ajax - Fast Logins, 2FA, Redirects ===
 Contributors: pxlite, msykes, netweblogic
-Tags: login, ajax, ajax login, registration, redirect redirect, buddypress, multi site, sidebar, admin, widget, gutenberg, security, recaptcha
+Tags: login, passkeys, registration, 2FA, security
 Text Domain: login-with-ajax
-Requires at least: 4.8
-Tested up to: 6.3
-Stable tag: 4.1
-Requires PHP: 5.2
+Requires at least: 5.2
+Tested up to: 6.4.3
+Stable tag: 4.2
+Requires PHP: 7.4
 License: GPLv2 or later
 
-Add beautiful login forms with smooth AJAX login/registration effects, custom redrection options and many more login-related features!
+Add beautiful login forms with smooth AJAX login/registration effects, 2FA support, custom redrection options and many more login-related features!
 
 == Description ==
 
@@ -20,13 +20,25 @@ Some of the features:
  * Login
  * Registration
  * Remember/Reset Password
-* "AJAXify" the regular WP Login form
+* 2FA - Two-Factor Authentication
+ * TOTP - Time-based One-Time Password
+  * Scan a QR code with popular authenticator apps like Google Authenticator, Authy, etc.
+ * Email - Send a code to the user's email address
+ * Backup Codes - Generate and use backup codes
+* Integrate 2FA login setup options in other plugin account pages
+ * WooCommerce
+ * BuddyPress
+ * BuddyBoss
+* "AJAXify" other login forms
  * Create a better login experience in the default WP login form with AJAX effects for logins, password recovery and registration.
+ * Regular WP login and registration forms
+ * WooCommerce login forms
+ * Events Manager login forms
 * Many ways to display and customize your login form:
- * Gutenberg Blocks
+ * Gutenberg Login Blocks
  * Full-site editor compatible
- * Widgets (classic and blocks)
- * Shortcode
+ * Login Widgets (classic and blocks)
+ * Shortcodes for login forms and profile management
  * Template Tags
  * PHP API
 * Flexible templates and options
@@ -55,27 +67,34 @@ Some of the features:
 First released in 2009, the oldest login plugin for WordPress, regularly maintained and updated since then!
 
 = Pro Add-On Features =
-As of version 4.0, [we now offer a Pro add-on](https://loginwithajax.com/) which extends Login With AJAX with multiple new features:
+As of version 4.0, [we now offer a Pro add-on](https://loginwithajax.com/) which extends Login With AJAX with multiple new login features:
 
 * *Security Features* - Harden the security of your login forms
- * 2FA - Two-Factor Authentication
+ * 2FA - Additional Two-Factor Authentication Methods:
+    * SMS - Send a code to the user's phone
+    * WhatsApp - Send a message, user clicks a button, done!
+    * Telegram - Send a message, user clicks a button, done!
+ * PassKeys
+   * Next-Generation security, no passwords required!
+   * Users can log in without a username AND password.
+   * Biometric support (fingerprint, face ID, etc.)
  * reCaptcha (v2, v2 Invisible and v3)
  * Login limiter
-* *3rd Party Page Builder Blocks/Widgets/Modules*
+* *3rd Party Page Builder Login Blocks/Widgets/Modules*
  * Divi
  * Elementor
 * More on the way!
 
 = Getting Help/Support =
-<blockquote> Version 4 is a major overhaul of the plugin, which has remained largely unchanged for 11 years yet remained a staple tool for logins to WordPress! Changes include a complete rewrite of login templates updated to modern stadnards and practices, as well as new WP features such as Gutenberg Blocks. </blockquote>
+<blockquote> Version 4 is a major overhaul of the Login With AJAX plugin, which has remained largely unchanged for 11 years yet remained a staple tool for logins to WordPress! Changes include a complete rewrite of login templates updated to modern stadnards and practices, as well as new WP features such as Gutenberg login Blocks. </blockquote>
 
-If you're stuck, we strongly suggest visiting our [Documentation Site](https://docs.loginwithajax.com/) which contains exensive information and advice on setup and troubleshooting.
+If you're stuck, we strongly suggest visiting our [Documentation Site](https://docs.loginwithajax.com/) which contains exensive information and advice on setup and troubleshooting Login With AJAX.
 
-If you have any problems with the plugin after reading our [Troubleshooting](https://doocs.loginwithajax.com/troubleshooting/), please visit our freely supported [community forums](http://wordpress.org/support/plugin/login-with-ajax), or [Go Pro](https://loginwithajax.com/gopro/) for premium support.
+If you have any login problems with the plugin after reading our [Troubleshooting](https://doocs.loginwithajax.com/troubleshooting/), please visit our freely supported [community forums](http://wordpress.org/support/plugin/login-with-ajax), or [Go Pro](https://loginwithajax.com/gopro/) for premium support for Login With AJAX.
 
 == Installation ==
 
-1. Upload this plugin to the `/wp-content/plugins/` directory and unzip it, or simply upload the zip file within your wordpress installation.
+1. Upload the "Login With AJAX" plugin to the `/wp-content/plugins/` directory and unzip it, or simply upload the zip file within your wordpress installation.
 
 2. Activate the plugin through the 'Plugins' menu in WordPress
 
@@ -93,21 +112,29 @@ Please visit our [documentation site](https://docs.loginwithajax.com), which is 
 
 1. Beautiful, responsive login forms with smooth AJAX login effects.
 
-2. Multiple templates to choose from, such as the minimalistic theme.
+2. Easy and slick 2FA login verification process, also with AJAX effects to reduce loadtimes and and enhance the login experience.
 
-3. Modal template variations allow for popup login forms.
+3. Multiple login templates to choose from, such as the minimalistic login theme.
 
-4. Switch between login, registration and password recovery without leaving the page!
+4. Modal template variations allow for popup login forms.
 
-5. Compatible with the WP Block and Full Site Editor (aka Gutenberg)
+5. Multiple 2FA options in an easy-to-use setup menu, available in WP profile area, modals and other plugin account pages.
 
-6. AJAXify the regular WP login form
+6. Switch between login, registration and password recovery without leaving the page!
 
-7. Multitude of settings to customize the login experience, including redirects and email notifications
+7. Compatible with the WP Block and Full Site Editor (aka Gutenberg) with new login blocks
 
-8. Another login template, based on the default template from v3 and earlier.
+8. Modal setup with Pro passkeys and WhatsApp enabled 2FA login
 
-9. The original login template, no styling running on Twenty Twenty
+9. Example 2FA verification request with multiple login options enabled by a user.
+
+10. AJAXify the regular WP login form
+
+11. Multitude of settings to customize the login experience, including redirects and email notifications
+
+12. Another login template, based on the default template from v3 and earlier.
+
+13. The original login template, no styling running on Twenty Twenty
 
 == Frequently Asked Questions ==
 
@@ -127,9 +154,9 @@ If not, you can also manually install this, we'll use Russian as an example:
 We suggest you contribute to the WordPress translation project page, anyone with a registered wordpress.org account can suggest new translations!
 
 = I'm Upgrading from v3 to v4, what should I watch out for? =
-Generally speaking, the majority of users will have a seamless upgrade, and go into 'legacy mode' to help with the transition.
+Generally speaking, the majority of users will have a seamless login upgrade, and go into 'legacy mode' to help with the transition.
 
-= Do I need Pro to get a great login experience? =
+= Do I need Login With AJAX Pro to get a great login experience? =
 Absolutely not! We have been providing a freely supported and maintained plugin since 2009(!), and have every intention on keeping it that way; a great and comprehensive login plugin with beautiful AJAX effects with solid support on free support forums.
 
 We do not intend to limit any sort of functionality in the free version, quite the opposite, we hope to improve it over time as we have done so since the start.
@@ -143,6 +170,11 @@ Check out our [troubleshooting](https://docs.loginwithajax.com/troubleshooting/)
 We recommend first visiting our [documentation site](https://docs.loginwithajax.com) which includes a troubleshooting section. IF you have a question or comment, we're available both on our [community forums](https://wordpress.org/support/plugin/login-with-ajax/) which we monitor regularly, as well as our [Pro support](https://loginwithajax.com/gopro/) for dedicated one-to-one support.
 
 == Changelog ==
+= 4.2 = 
+* added 2FA support
+* fixed minor plugin vulnerability allowing unauthenticated users to dismiss admin upgrade notice 
+* fixed issues with gutenberg block
+
 = 4.0.1 =
 * fixed 'unexpected ‘const’ (T_CONST)' PHP error for PHP versions < 7.1
 * fixed PHP error when using shortcodes

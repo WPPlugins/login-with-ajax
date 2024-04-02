@@ -168,8 +168,9 @@ class Admin_Notice {
 	public function output(){
 		if( empty($this->message) ) return false;
 		$action = $this->network ? 'lwa_dismiss_network_admin_notice':'lwa_dismiss_admin_notice';
+		$url = add_query_arg( array('action' => $action, 'notice' => $this->name, 'nonce' => wp_create_nonce($action.$this->name) ), admin_url('admin-ajax.php') );
 		?>
-		<div class="lwa-admin-notice notice notice-<?php echo esc_attr($this->what); ?> <?php if($this->dismissible) echo 'is-dismissible'?>" id="notice-<?php echo esc_attr($this->name); ?>" data-dismiss-action="<?php echo $action; ?>" data-dismiss-key="<?php echo esc_attr($this->name); ?>">
+		<div class="lwa-admin-notice notice notice-<?php echo esc_attr($this->what); ?> <?php if($this->dismissible) echo 'is-dismissible'?>" id="notice-<?php echo esc_attr($this->name); ?>" data-url="<?php echo esc_url($url); ?>">
 			<p><?php echo $this->message; ?></p>
 		</div>
 		<?php

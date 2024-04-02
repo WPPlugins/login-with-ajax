@@ -11,7 +11,7 @@
  */
 $lwa['template'] = 'minimalistic';
 $lwa['template-parent'] = 'modal-minimalistic';
-$template_path = LoginWithAjax::get_template_path('modal');
+$template_path = \LoginWithAjax::get_template_path('modal');
 if( file_exists($template_path) ){
 	include($template_path.'/login.php');
 }else{

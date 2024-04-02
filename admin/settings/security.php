@@ -1,3 +1,8 @@
+<?php
+	global $lwa_submit_button, $lwa_data, $wp_version;
+?>
+<?php do_action('lwa_settings_security'); ?>
+<?php if( !defined('LWA_PRO_VERSION') && (!defined('LWA_REMOVE_PRO_NAGS') || !LWA_REMOVE_PRO_NAGS) ): ?>
 <div style="border:2px dashed #ccc; margin:10px 0px; padding:20px; ">
 	<h3>reCaptcha</h3>
 	<p>
@@ -19,4 +24,7 @@
 	</p>
 	<a href="https://loginwithajax.com/gopro/" class="button-primary" target="_blank"><?php esc_html_e('Go Pro!', 'login-with-ajax'); ?></a>
 </div>
-<em><?php echo sprintf(esc_html__('You can remove this tab by adding this line to your wp-config.php file - %s', 'login-with-ajax'), "<code>define('LWA_REMOVE_PRO_NAGS', '0');</code>"); ?></em>
+<em><?php echo sprintf(esc_html__('You can remove these Go Pro nags by adding this line to your wp-config.php file - %s', 'login-with-ajax'), "<code>define('LWA_REMOVE_PRO_NAGS', 1);</code>"); ?></em>
+<?php endif; ?>
+<?php do_action('lwa_settings_security_footer'); ?>
+<?php echo $lwa_submit_button; ?>

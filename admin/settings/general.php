@@ -1,6 +1,6 @@
 <?php
 global $lwa_submit_button, $lwa_data, $wp_version;
-$templates = LoginWithAjax::get_templates_data();
+$templates = \LoginWithAjax::get_templates_data();
 ?>
 <table class="form-table">
 	<?php if( count($templates) > 1 ) : ?>
@@ -24,15 +24,15 @@ $templates = LoginWithAjax::get_templates_data();
 					<label><?php esc_html_e("Template Color", 'login-with-ajax'); ?></label>
 				</th>
 				<td>
-					<div style="grid-template-columns: 300px 1fr; width:auto; position: relative; margin: 0 auto; padding: 0px; display: grid; grid-gap: 20px; gap: 20px;">
+					<div style="">
 						<div>
 							<input type="hidden" name="lwa_template_color[H]" value="<?php echo !empty($lwa_data['template_color']['H']) ? absint($lwa_data['template_color']['H']) : 220; ?>" id="lwa-template-hsl-h">
 							<input type="hidden" name="lwa_template_color[S]" value="<?php echo !empty($lwa_data['template_color']['S']) ? absint($lwa_data['template_color']['S']) : 86; ?>" id="lwa-template-hsl-s">
 							<input type="hidden" name="lwa_template_color[L]" value="<?php echo !empty($lwa_data['template_color']['L']) ? absint($lwa_data['template_color']['L']) : 57; ?>" id="lwa-template-hsl-l">
-							<input type="text" value="<?php echo LoginWithAjax::get_color_hsl(true); ?>" id="lwa-template-colorpicker" data-default-color="hsl(220,86,57)">
+							<input type="text" value="<?php echo \LoginWithAjax::get_color_hsl(true); ?>" id="lwa-template-colorpicker" data-default-color="hsl(220,86,57)">
 							<p><em><?php esc_html_e("Choose the color to base buttons and links off.", 'login-with-ajax'); ?></em></p>
 						</div>
-						<div id="lwa-hue-preview" style="border: 2px dotted #dedede; padding:10px 20px 20px;">
+						<div id="lwa-hue-preview" style="border: 2px dotted #dedede; padding:10px 20px 20px; margin-top:20px;">
 							<p style="padding-bottom:10px;">Preview :</p>
 							<div class="lwa-wrapper lwa-bones">
 								<div class="lwa pixelbones">

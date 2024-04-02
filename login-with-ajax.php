@@ -4,12 +4,12 @@ Plugin Name: Login With Ajax
 Plugin URI: https://loginwithajax.com
 Description: Ajax driven login widget. Customisable from within your template folder, and advanced settings from the admin area.
 Author: Pixelite
-Version: 4.1
+Version: 4.2
 Author URI: https://pixelite.com/?utm_source=login-with-ajax&utm_medium=plugin-header&utm_campaign=plugins
 Tags: Login, Ajax, Redirect, BuddyPress, MU, MultiSite, security, sidebar, admin, widget
 Text Domain: login-with-ajax
 
-Copyright (C) 2022 Marcus Sykes
+Copyright (C) 2024 Marcus Sykes
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-define('LOGIN_WITH_AJAX_VERSION', '4.1');
+define('LOGIN_WITH_AJAX_VERSION', '4.2');
 define('LOGIN_WITH_AJAX_PATH', dirname(__FILE__));
 define('LOGIN_WITH_AJAX_URL', trailingslashit(plugin_dir_url(__FILE__)));
 class LoginWithAjax {
@@ -42,7 +42,7 @@ class LoginWithAjax {
 	/**
 	 * Name of the default template or the currently loaded template. Best not to mess with this and only use for reference.
 	 * @var string
-	 * @deprecated This will be converted to a private variable in future versions, use LoginWithAjax::get_template() instead.
+	 * @deprecated This will be converted to a private variable in future versions, use \LoginWithAjax::get_template() instead.
 	 */
 	public static $template;
 	/**
@@ -58,26 +58,31 @@ class LoginWithAjax {
 	/**
 	 * URL for the AJAX Login procedure in templates (including callback and template parameters)
 	 * @var string
-	 * @deprecated Use LoginWithAjax::get_login_url() instead.
+	 * @deprecated Use \LoginWithAjax::get_login_url() instead.
 	 */
 	public static $url_login;
 	/**
 	 * URL for the AJAX Remember Password procedure in templates (including callback and template parameters)
 	 * @var string
-	 * @deprecated Use LoginWithAjax::get_remember_url() instead.
+	 * @deprecated Use \LoginWithAjax::get_remember_url() instead.
 	 */
 	public static $url_remember;
 	/**
 	 * URL for the AJAX Registration procedure in templates (including callback and template parameters)
 	 * @var string
-	 * @deprecated Use LoginWithAjax::get_register_url() instead.
+	 * @deprecated Use \LoginWithAjax::get_register_url() instead.
 	 */
 	public static $url_register;
+	
+	public static $localized;
+	
+	public static $compat_mode = false;
 
 	// Actions to take upon initial action hook
 	public static function init(){
 		//Load LWA options
 		self::$data = get_option('lwa_data');
+		if( !is_array(self::$data) ) self::$data = array();
 		self::$template = !empty(self::$data['template']) ? self::$data['template'] : 'default';
 		//Remember the current user, in case there is a logout
 		self::$current_user = wp_get_current_user();
@@ -88,14 +93,30 @@ class LoginWithAjax {
 		self::$url_remember = static::get_remember_url();
 
 		// load dependent files
+		include_once('login-with-ajax-options.php');
 		include_once('blocks/login/login-block.php');
-		include_once('login-with-ajax-ajaxify.php');
+		include_once('ajaxify/loader.php');
+		include_once('transports/transports.php');
+		include_once('2FA/2FA.php');
 		
 		// add authentication filter for other LWA features/add-ons to hook into instead of directly to WP
-		add_filter('authenticate', 'LoginWithAjax::authenticate', 9999, 1);
+		add_filter('authenticate', '\LoginWithAjax::authenticate', 9999, 1);
+		
+		// determine compat mode
+		self::$data['compat_mode'] = isset(self::$data['compat_mode']) ? self::$data['compat_mode'] : 'auto';
+		if ( !empty( self::$data['compat_mode'] ) ) {
+			if ( self::$data['compat_mode'] === 'auto' ) {
+				if ( function_exists( 'buddypress' ) || defined( 'BP_VERSION' ) ) {
+					self::$compat_mode = true;
+				}
+			} else {
+				self::$compat_mode = true;
+			}
+		}
+		do_action('lwa_pre_loaded');
 		
 		//Make decision on what to display
-		if ( !empty($_REQUEST["lwa"]) ) { //AJAX Request
+		if ( !empty($_REQUEST["lwa"]) && (empty(self::$compat_mode) || empty($_REQUEST['action'])) ) { //AJAX Request
 			do_action('lwa_loaded'); // loaded, will exit after this function
 		    self::ajax();
 		}elseif ( isset($_REQUEST["login-with-ajax-widget"]) ) { //Widget Request via AJAX
@@ -105,15 +126,17 @@ class LoginWithAjax {
 			self::widget( $instance );
 			exit();
 		}else{
+			// add AJAX handler for compatibility with other plugins like BP that need to be fully loaded
+			add_action( 'wp_ajax_nopriv_login-with-ajax', array( static::class, 'ajax') );
 			//Add logout/in redirection
-			add_action('wp_logout', 'LoginWithAjax::logoutRedirect');
-			add_filter('logout_url', 'LoginWithAjax::logoutUrl');
-			add_filter('login_redirect', 'LoginWithAjax::loginRedirect', 1, 3);
-			add_shortcode('login-with-ajax', 'LoginWithAjax::shortcode');
-			add_shortcode('lwa', 'LoginWithAjax::shortcode');
+			add_action('wp_logout', '\LoginWithAjax::logoutRedirect');
+			add_filter('logout_url', '\LoginWithAjax::logoutUrl');
+			add_filter('login_redirect', '\LoginWithAjax::loginRedirect', 1, 3);
+			add_shortcode('login-with-ajax', '\LoginWithAjax::shortcode');
+			add_shortcode('lwa', '\LoginWithAjax::shortcode');
 		}
-		self::register_scripts_and_styles();
 		do_action('lwa_loaded');
+		self::register_scripts_and_styles();
 	}
 	
 	public static function __callStatic($name, $arguments) {
@@ -143,17 +166,24 @@ class LoginWithAjax {
 		}
 		wp_register_script( "login-with-ajax", self::locate_template_url($js_url), array( 'jquery' ), LOGIN_WITH_AJAX_VERSION );
 		add_action('wp_enqueue_scripts', 'LoginWithAjax::enqueue_scripts_and_styles');
+		do_action('lwa_register_scripts');
 	}
 	
 	public static function enqueue_scripts_and_styles( $force_load = null ){
 		if( $force_load || !is_admin() || (!empty($_REQUEST['legacy-widget-preview']['idBase']) && $_REQUEST['legacy-widget-preview']['idBase'] == 'loginwithajaxwidget') ) {
 			wp_enqueue_script( 'login-with-ajax' );
 			wp_enqueue_style( 'login-with-ajax' );
-			$schema = is_ssl() ? 'https':'http';
-			$js_vars = array('ajaxurl' => admin_url('admin-ajax.php', $schema), 'off' => false );
 			//calendar translations
-			wp_localize_script('login-with-ajax', 'LWA', apply_filters('lwa_js_vars', $js_vars));
+			static::localize_js();
+			do_action('lwa_enqueue', $force_load);
 		}
+	}
+	
+	public static function localize_js ( $handle = 'login-with-ajax' ) {
+		if( static::$localized ) return;
+		$schema = is_ssl() ? 'https':'http';
+		$js_vars = array('ajaxurl' => admin_url('admin-ajax.php', $schema), 'off' => false );
+		static::$localized = wp_localize_script($handle, 'LWA', apply_filters('lwa_js_vars', $js_vars, $handle));
 	}
 	
 	public static 	function is_rest() {
@@ -177,7 +207,29 @@ class LoginWithAjax {
 		include_once('login-with-ajax-widget.php');
 		register_widget("LoginWithAjaxWidget");
 	}
-
+	
+	public static function check_user_and_nonce( $nonce_action_prefix, $user = null, $ajax = true ) {
+		if( empty($user) ) {
+			if( !empty($_REQUEST['log']) ) {
+				$user = get_user_by('login', $_REQUEST['log']);
+			} elseif( !empty($_REQUEST['user_id']) ) {
+				$user = get_user_by('user_id', $_REQUEST['user_id']);
+			} elseif ( is_user_logged_in() ) {
+				$user = wp_get_current_user();
+			}
+		}
+		if( !empty($user) && !empty($_REQUEST['nonce']) && wp_verify_nonce( $_REQUEST['nonce'], $nonce_action_prefix . $user->ID ) ) {
+			return $user;
+		} elseif( $ajax ) {
+			echo LoginWithAjax::json_encode( array(
+				'result' => false,
+				'error' => 'Invalid nonce or user supplied.', // not translated as this is a bug and edge (if at all)
+			) );
+			exit();
+		}
+		return false;
+	}
+	
 	/*
 	 * LOGIN OPERATIONS
 	 */
@@ -185,25 +237,35 @@ class LoginWithAjax {
 	// Decides what action to take from the ajax request
 	public static function ajax(){
 		$return = array('result'=>false, 'error'=>'Unknown command requested');
-		switch ( $_REQUEST["login-with-ajax"] ) {
-			case 'login': //A login has been requested
-				//remove known interferences
-				add_filter('ws_plugin__s2member_login_redirect', '__return_false');
-			    $return = self::login();
-				break;
-			case 'remember': //Remember the password
-				$return = self::remember();
-				break;
-			case 'register': //Register
-			case 'registration':
-				$return = self::register();
-				break;
-			default: // backwards-compatible with templates where lwa = registration
-			    do_action('lwa_ajax_action_'.$_REQUEST["login-with-ajax"], $return);
-			    break;
+		if( !empty($_REQUEST['login-with-ajax']) ) {
+			switch ( $_REQUEST["login-with-ajax"] ) {
+				case 'login': //A login has been requested
+					//remove known interferences
+					add_filter( 'ws_plugin__s2member_login_redirect', '__return_false' );
+					$return = self::login();
+					break;
+				case 'remember': //Remember the password
+					$return = self::remember();
+					break;
+				case 'register': //Register
+				case 'registration':
+					$return = self::register();
+					break;
+				default: // backwards-compatible with templates where lwa = registration
+					do_action( 'lwa_ajax_action_' . $_REQUEST["login-with-ajax"], $return );
+					break;
+			}
+			@header( 'Content-Type: application/javascript; charset=UTF-8', true ); //add this for HTTP -> HTTPS requests which assume it's a cross-site request
+			// allow filters to intervene, including returning nothing to default to LWA error
+			$response = apply_filters('lwa_ajax_'.$_REQUEST["login-with-ajax"], $return);
+			if( !empty($response) ) {
+				echo self::json_encode( $response );
+			} else {
+				echo self::json_encode( $return );
+			}
+		} else {
+			echo self::json_encode( $return ); // no action
 		}
-		@header( 'Content-Type: application/javascript; charset=UTF-8', true ); //add this for HTTP -> HTTPS requests which assume it's a cross-site request
-		echo self::json_encode(apply_filters('lwa_ajax_'.$_REQUEST["login-with-ajax"], $return));
 		exit();
 	}
 
@@ -213,38 +275,7 @@ class LoginWithAjax {
 		$loginResult = false;
 		if( !empty($_REQUEST['log']) && !empty($_REQUEST['pwd']) && trim($_REQUEST['log']) != '' && trim($_REQUEST['pwd'] != '') ){
 			$loginResult = wp_signon();
-			if ( $loginResult instanceof WP_User ) {
-				//User login successful
-				self::$current_user = $loginResult;
-				/* @var $loginResult WP_User */
-				$return['result'] = true;
-				$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
-				//Do a redirect if necessary
-				$redirect = self::getLoginRedirect(self::$current_user);
-				if( !empty($_REQUEST['redirect_to']) ) $redirect= wp_sanitize_redirect($_REQUEST['redirect_to']);
-				if( $redirect != '' ){
-					$return['redirect'] = $redirect;
-				}
-				//If the widget should just update with ajax, then supply the URL here.
-				if( isset($_REQUEST['refresh']) || !empty(self::$data['no_login_refresh']) && self::$data['no_login_refresh'] == 1 ){
-					if( isset($_REQUEST['refresh']) && empty($_REQUEST['refresh']) || !isset($_REQUEST['refresh']) ){
-						//Is this coming from a template?
-						$query_vars = ( !empty($_REQUEST['template']) ) ? "&template=".esc_attr($_REQUEST['template']) : '';
-						$query_vars .= ( !empty($_REQUEST['lwa_profile_link']) ) ? "&lwa_profile_link=1" : '';
-						$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";
-						$return['message'] = __("Login successful, updating...",'login-with-ajax');
-					}
-				}
-			} elseif ( is_wp_error($loginResult) ) {
-				//User login failed
-				/* @var WP_Error $loginResult */
-				$return['result'] = false;
-				$return['error'] = $loginResult->get_error_message();
-			} else {
-				//Undefined Error
-				$return['result'] = false;
-				$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
-			}
+			$return = static::login_result($loginResult);
 		}else{
 			$return['result'] = false;
 			$return['error'] = __('Please supply your username and password.', 'login-with-ajax');
@@ -252,6 +283,43 @@ class LoginWithAjax {
 		$return['action'] = 'login';
 		//Return the result array with errors etc.
 		return apply_filters('lwa_login', $return, $loginResult);
+	}
+	
+	public static function login_result( $loginResult ){
+		$return = array();
+		if ( $loginResult instanceof WP_User ) {
+			//User login successful
+			self::$current_user = $loginResult;
+			/* @var $loginResult WP_User */
+			$return['result'] = true;
+			$return['message'] = __("Login Successful, redirecting...",'login-with-ajax');
+			//Do a redirect if necessary
+			$redirect = self::getLoginRedirect(self::$current_user);
+			if( !empty($_REQUEST['redirect_to']) ) $redirect= wp_sanitize_redirect($_REQUEST['redirect_to']);
+			if( $redirect != '' ){
+				$return['redirect'] = $redirect;
+			}
+			//If the widget should just update with ajax, then supply the URL here.
+			if( isset($_REQUEST['refresh']) || !empty(self::$data['no_login_refresh']) && self::$data['no_login_refresh'] == 1 ){
+				if( isset($_REQUEST['refresh']) && empty($_REQUEST['refresh']) || !isset($_REQUEST['refresh']) ){
+					//Is this coming from a template?
+					$query_vars = ( !empty($_REQUEST['template']) ) ? "&template=".esc_attr($_REQUEST['template']) : '';
+					$query_vars .= ( !empty($_REQUEST['lwa_profile_link']) ) ? "&lwa_profile_link=1" : '';
+					$return['widget'] = get_bloginfo('wpurl')."?login-with-ajax-widget=1$query_vars";
+					$return['message'] = __("Login successful, updating...",'login-with-ajax');
+				}
+			}
+		} elseif ( is_wp_error($loginResult) ) {
+			//User login failed
+			/* @var WP_Error $loginResult */
+			$return['result'] = false;
+			$return['error'] = $loginResult->get_error_message();
+		} else {
+			//Undefined Error
+			$return['result'] = false;
+			$return['error'] = __('An undefined error has ocurred', 'login-with-ajax');
+		}
+		return $return;
 	}
 
 	/**
@@ -328,7 +396,7 @@ class LoginWithAjax {
 	 * Returns registration url (escaped) with template querystring if supplied
 	 * @param string $template
 	 * @return string
-	 * @see LoginWithAjax::template_link()
+	 * @see \LoginWithAjax::template_link()
 	 */
 	public static function get_register_url( $template = null ){
 	    if ( function_exists('bp_get_signup_page') && (empty($_REQUEST['action']) || ($_REQUEST['action'] != 'deactivate' && $_REQUEST['action'] != 'deactivate-selected')) ) { //Buddypress
@@ -345,10 +413,10 @@ class LoginWithAjax {
 	 * Returns forgotten password url (escaped) with template querystring if supplied
 	 * @param string $template
 	 * @return string
-	 * @see LoginWithAjax::template_link()
+	 * @see \LoginWithAjax::template_link()
 	 */
 	public static function get_remember_url( $template = null ){
-		$url = apply_filters('lwa_remember_url', add_query_arg('action', 'lostpassword', wp_login_url()), $template );
+		$url = apply_filters('lwa_remember_url', wp_lostpassword_url(), $template );
 		return static::template_link( $url, $template );
 	}
 	
@@ -356,7 +424,7 @@ class LoginWithAjax {
 	 * Returns login url (escaped) with template querystring if supplied.
 	 * @param string $template
 	 * @return string
-	 * @see LoginWithAjax::template_link()
+	 * @see \LoginWithAjax::template_link()
 	 */
 	public static function get_login_url( $template = null ){
 		$url = apply_filters('lwa_login_url', wp_login_url(), $template);
@@ -459,7 +527,7 @@ class LoginWithAjax {
 		if( !strstr( wp_get_referer(), wp_login_url()) ){
 			$redirect = str_replace("%LASTURL%", wp_get_referer(), $redirect);
 		}else{
-			$redirect = str_replace('%LASTURL%', wp_login_url(), $redirect);
+			$redirect = str_replace('%LASTURL%', admin_url(), $redirect);
 		}
 		if( !empty($lang) ){
 			$redirect = str_replace("%LANG%", $lang.'/', $redirect);
@@ -526,7 +594,7 @@ class LoginWithAjax {
 		if( is_user_logged_in() && !$show_preview ){
 			// one more thing...
 			if( !empty($lwa['title_loggedin']) ) {
-				$lwa['title_loggedin'] = str_replace(array('%username%', '%USERNAME%'), LoginWithAjax::$current_user->display_name, $lwa['title_loggedin']);
+				$lwa['title_loggedin'] = str_replace(array('%username%', '%USERNAME%'), \LoginWithAjax::$current_user->display_name, $lwa['title_loggedin']);
 			}
 			//Then check for custom templates or theme template default
 			$lwa_data = $lwa; // backwards compatibility
@@ -584,6 +652,7 @@ class LoginWithAjax {
 			'refresh' => true,
 		);
 		$atts = shortcode_atts($defaults, $atts);
+		unset($atts['modal_button_html']); // security precaution
 		unset($atts['v']);
 		unset($atts['force_login_display']);
 		return static::get_output( $atts );
@@ -622,11 +691,13 @@ class LoginWithAjax {
 	 * This would search for $template_path within:
 	 * /wp-content/themes/your-child-theme/plugins/login-with-ajax/...
 	 * /wp-content/themes/your-parent-theme/plugins/login-with-ajax/...
+	 * /wp-content/plugin-templates/login-with-ajax/...
 	 * /wp-content/plugins/login-with-ajax/templates/...
 	 * 
 	 * It is assumed that the file always exists within the core plugin folder if the others aren't found.
 	 * 
 	 * @param string $template_path
+	 *
 	 * @return string
 	 */
 	public static function locate_template_url( $template_path ){
@@ -640,6 +711,32 @@ class LoginWithAjax {
 	    }
 	    //Default file in plugin folder
 	    return trailingslashit(plugin_dir_url(__FILE__))."templates/$template_path";
+	}
+	
+	/**
+	 * Returns the directory path for a relative filepath which would be located in either a child, parent or plugin folder in order of priority.
+	 *
+	 * This would search for $template_path within:
+	 * /wp-content/themes/your-child-theme/plugins/login-with-ajax/...
+	 * /wp-content/themes/your-parent-theme/plugins/login-with-ajax/...
+	 * /wp-content/plugin-templates/login-with-ajax/...
+	 *
+	 * It is assumed that the file always exists within the core plugin folder if the others aren't found.
+	 *
+	 * @param string $template_path
+	 *
+	 * @return string
+	 */
+	public static function locate_template( $template_path ){
+		if( file_exists(get_stylesheet_directory().'/plugins/login-with-ajax/'.$template_path) ){ //Child Theme (or just theme)
+			return get_stylesheet_directory()."/plugins/login-with-ajax/$template_path";
+		}elseif( file_exists(get_template_directory().'/plugins/login-with-ajax/'.$template_path) ){ //Parent Theme (if parent exists)
+			return get_stylesheet_directory()."/plugins/login-with-ajax/$template_path";
+		}elseif( file_exists(WP_CONTENT_DIR.'/plugin-templates/login-with-ajax/'.$template_path) ){ //login-with-ajax folder in wp-contents
+			return WP_CONTENT_DIR."plugin-templates/login-with-ajax/$template_path";
+		}
+		//Default file in plugin folder
+		return LOGIN_WITH_AJAX_PATH."/templates/$template_path";
 	}
 	
 	/**
@@ -701,7 +798,7 @@ class LoginWithAjax {
 		//First are the defaults in the plugin directory, we know these so hard-code found data
 		self::find_templates( path_join( WP_PLUGIN_DIR , basename( dirname( __FILE__ ) ). "/templates/") );
 		$plugin_templates_folder = path_join( WP_PLUGIN_DIR , basename( dirname( __FILE__ ) ). "/templates/");
-		if( self::$data['legacy'] ) {
+		if( !empty(static::$data['legacy']) ) {
 			self::$templates = array('default' => $plugin_templates_folder . 'legacy-default', 'modal' => $plugin_templates_folder . 'legacy-modal', 'divs-only' => $plugin_templates_folder . 'legacy-divs-only',);
 		}else{
 			self::$templates = array('default' => $plugin_templates_folder . 'default', 'modal' => $plugin_templates_folder . 'modal', 'minimalistic' => $plugin_templates_folder . 'minimalistic', 'modal-minimalistic' => $plugin_templates_folder . 'modal-minimalistic', 'classic' => $plugin_templates_folder . 'classic', 'classic-vanilla' => $plugin_templates_folder . 'classic-vanilla');
@@ -722,8 +819,9 @@ class LoginWithAjax {
 	public static function find_templates($dir){
 		if (is_dir($dir)) {
 		    if ($dh = opendir($dir)) {
+				$ignore_files = array('.', '..', '.svn', '.git', '2FA');
 		        while (($file = readdir($dh)) !== false) {
-		            if(is_dir($dir . $file) && $file != '.' && $file != '..' && $file != '.svn' && $file != '.git'){
+		            if ( is_dir($dir . $file) && !in_array($file, $ignore_files) ) {
 		            	//Template dir found, add it to the template array
 		            	self::$templates[$file] = path_join($dir, $file);
 		            }
@@ -818,10 +916,73 @@ class LoginWithAjax {
 	public static function authenticate( $result ){
 		return apply_filters('lwa_authenticate', $result);
 	}
+	
+	/**
+	 * Gets the usermeta table row 'lwa' and returns the specific meta key in that array, for easy retrieval.
+	 * @param $user_id
+	 * @param $meta_key
+	 *
+	 * @return array|mixed
+	 */
+	public static function get_user_meta( $user_id, $meta_key, $default = null ) {
+		$meta = get_user_meta( $user_id, 'lwa', true );
+		if( is_array($meta) && !empty($meta[$meta_key]) ){
+			return $meta[$meta_key];
+		} elseif( preg_match('/^([a-z_A-Z0-9-]+)\[([a-z_A-Z0-9-]+)\]/', $meta_key, $matches) ) {
+			// check for array key
+			if( !empty($meta[$matches[1]]) && is_array($meta[$matches[1]]) && isset($meta[$matches[1]][$matches[2]]) ){
+				return $meta[$matches[1]][$matches[2]];
+			}
+		}
+		return $default;
+	}
+	
+	/**
+	 * Updates the usermeta table row 'lwa' and sets the specific meta key in that array, for easy updating.
+	 *
+	 * @param $user_id
+	 * @param $meta_key
+	 * @param $meta_value
+	 *
+	 * @return bool|int
+	 */
+	public static function update_user_meta( $user_id, $meta_key, $meta_value ) {
+		$meta = get_user_meta( $user_id, 'lwa', true );
+		if( !is_array($meta) ) $meta = array();
+		if( preg_match('/^([a-z_A-Z0-9-]+)\[([a-z_A-Z0-9-]+)\]/', $meta_key, $matches) ) {
+			// check for array key
+			if( $meta_value !== null ) {
+				if( empty($meta[$matches[1]]) ) {
+					$meta[$matches[1]] = array();
+				}
+				$meta[$matches[1]][$matches[2]] = $meta_value;
+			} else {
+				unset( $meta[$matches[1]][$matches[2]] );
+			}
+		} elseif( $meta_value !== null ) {
+			$meta[$meta_key] = $meta_value;
+		}else {
+			unset( $meta[$meta_key] );
+		}
+		return update_user_meta( $user_id, 'lwa', $meta );
+	}
+	
+	/**
+	 * Alters the usermeta table row 'lwa' and deletes the specific meta key in that array, for easy deletion.
+	 *
+	 * @param $user_id
+	 * @param $meta_key
+	 *
+	 * @return bool|int
+	 */
+	public static function delete_user_meta( $user_id, $meta_key ) {
+		// run update with null, which deletes the key
+		return static::update_user_meta( $user_id, $meta_key, null );
+	}
 }
 //Set when to init this class
-add_action( 'init', 'LoginWithAjax::init' );
-add_action( 'widgets_init', 'LoginWithAjax::widgets_init' );
+add_action( 'init', '\LoginWithAjax::init' );
+add_action( 'widgets_init', '\LoginWithAjax::widgets_init' );
 
 //Installation and Updates
 $lwa_data = get_option('lwa_data');
@@ -842,5 +1003,5 @@ if( !empty($lwa_data['notification_override']) ){
 //Template Tag
 function login_with_ajax($atts = ''){
     if( !array($atts) ) $atts = shortcode_parse_atts($atts);
-	echo LoginWithAjax::shortcode($atts);
+	echo \LoginWithAjax::shortcode($atts);
 }

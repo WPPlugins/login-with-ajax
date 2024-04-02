@@ -41,14 +41,14 @@ class LoginWithAjaxWidget extends WP_Widget {
     	}elseif( is_user_logged_in() && !empty($instance['title_loggedin']) ) {
 		    echo $args['before_title'];
 		    echo '<span class="lwa-title">';
-		    echo str_replace('%username%', LoginWithAjax::$current_user->display_name, $instance['title_loggedin']);
+		    echo str_replace('%username%', \LoginWithAjax::$current_user->display_name, $instance['title_loggedin']);
 		    echo '</span>';
 		    echo $args['after_title'];
 		    // unset title, set to widget_title for future reference
 		    $instance['widget_title'] = $instance['title_loggedin'];
 		    unset($instance['title_loggedin']);
     	}
-    	LoginWithAjax::widget($instance);
+    	\LoginWithAjax::widget($instance);
 	    echo $args['after_widget'];
     }
 
@@ -65,7 +65,7 @@ class LoginWithAjaxWidget extends WP_Widget {
     /** @see WP_Widget::form */
     function form($instance) {
     	$instance = array_merge($this->defaults, $instance);
-    	$templates_data = LoginWithAjax::get_templates_data();
+    	$templates_data = \LoginWithAjax::get_templates_data();
         ?>
 			<?php if( count($templates_data) > 1 ): ?>
 			<p>

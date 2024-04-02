@@ -8,10 +8,13 @@
 ?>
 <div class="lwa-wrapper <?php if( empty($lwa['vanilla']) ) echo "lwa-bones"; ?>">
 	<div class="lwa lwa-<?php echo esc_attr($lwa['template']); ?> <?php if( empty($lwa['vanilla']) ) echo "pixelbones"; ?> lwa-login" <?php if( !empty($lwa['css_style']) ) echo "style='{$lwa['css_style']}'" ?>>
-		<form class="lwa-form" action="<?php echo LoginWithAjax::get_login_url(); ?>" method="post">
+		<?php do_action('lwa_form_header', $lwa); ?>
+		<form class="lwa-form" action="<?php echo \LoginWithAjax::get_login_url(); ?>" method="post">
+			<?php do_action('lwa_login_form_before_title', $lwa); ?>
 			<?php if( !empty($lwa['title']) ): ?>
 				<p class="lwa-title"><?php echo esc_html($lwa['title']); ?></p>
 			<?php endif; ?>
+			<?php do_action('lwa_login_form_after_title', $lwa); ?>
 			<div class="lwa-username input-field">
 				<label for="lwa_user_login_<?php echo $lwa['id'] ?>"><?php esc_html_e( 'Username','login-with-ajax' ) ?></label>
 				<input type="text" name="log" id="lwa_user_login_<?php echo $lwa['id'] ?>" placeholder="<?php esc_html_e( 'Username','login-with-ajax' ) ?>" class="u-full-width">
@@ -28,43 +31,49 @@
 
 			<div class="grid-container submit">
 				<div class="lwa-submit-button">
+					<?php do_action('lwa_login_form_button_header', $lwa); ?>
 					<input type="submit" name="wp-submit" class="button-primary" value="<?php esc_attr_e('Log In','login-with-ajax'); ?>" tabindex="100" >
 					<input type="hidden" name="lwa_profile_link" value="<?php echo esc_attr($lwa['profile_link']); ?>">
 					<input type="hidden" name="login-with-ajax" value="login">
 					<?php if( !empty($lwa['redirect']) ): ?>
 						<input type="hidden" name="redirect_to" value="<?php echo esc_url($lwa['redirect']); ?>">
 					<?php endif; ?>
+					<?php do_action('lwa_login_form_button_footer', $lwa); ?>
 				</div>
 
 				<div class="lwa-links">
+					<?php do_action('lwa_login_form_links_header', $lwa); ?>
 					<?php if( !empty($lwa['rememberme']) && absint($lwa['rememberme']) == 3 ): ?>
-					<input name="rememberme" type="hidden" value="forever">
+						<input name="rememberme" type="hidden" value="forever">
 					<?php elseif( !empty($lwa['rememberme']) && absint($lwa['rememberme']) > 0 ): ?>
-					<label>
-						<span class="label-body"><?php esc_html_e( 'Remember Me','login-with-ajax' ) ?></span>
-						<input name="rememberme" type="checkbox" class="lwa-rememberme" value="forever" <?php echo absint($lwa['rememberme']) === 2 ? 'checked':'' ?>>
-					</label>
+						<label>
+							<span class="label-body"><?php esc_html_e( 'Remember Me','login-with-ajax' ) ?></span>
+							<input name="rememberme" type="checkbox" class="lwa-rememberme" value="forever" <?php echo absint($lwa['rememberme']) === 2 ? 'checked':'' ?>>
+						</label>
 					<?php endif; ?>
 					<?php if( !empty($lwa['remember']) ): ?>
-						<a class="lwa-links-remember" href="<?php echo LoginWithAjax::get_remember_url(false); ?>" title="<?php esc_attr_e('Password Lost and Found','login-with-ajax') ?>"><?php esc_attr_e('Lost your password?','login-with-ajax') ?></a>
+						<a class="lwa-links-remember" href="<?php echo \LoginWithAjax::get_remember_url(false); ?>" title="<?php esc_attr_e('Password Lost and Found','login-with-ajax') ?>"><?php esc_attr_e('Lost your password?','login-with-ajax') ?></a>
 					<?php endif; ?>
 					<?php if ( get_option('users_can_register') && !empty($lwa['registration']) ) : ?>
-						<a href="<?php echo LoginWithAjax::get_register_url(false); ?>" class="lwa-links-register-inline"><?php esc_html_e('Register','login-with-ajax'); ?></a>
+						<a href="<?php echo \LoginWithAjax::get_register_url(false); ?>" class="lwa-links-register-inline"><?php esc_html_e('Register','login-with-ajax'); ?></a>
 					<?php endif; ?>
+					<?php do_action('lwa_login_form_links_footer', $lwa); ?>
 				</div>
 			</div>
 		</form>
 		<?php if( !empty($lwa['remember']) && $lwa['remember'] == 1 ): ?>
-			<form class="lwa-remember" action="<?php echo LoginWithAjax::get_remember_url(); ?>" method="post" style="display:none;">
+			<form class="lwa-remember" action="<?php echo \LoginWithAjax::get_remember_url(); ?>" method="post" style="display:none;">
+				<?php do_action('lwa_remember_form_before_title', $lwa); ?>
 				<p class="lwa-title"><?php esc_html_e("Forgotten Password",'login-with-ajax'); ?></p>
+				<?php do_action('lwa_remember_form_after_title', $lwa); ?>
 				<div class="lwa-remember-email input-field">
 					<?php $msg = __("Enter username or email",'login-with-ajax'); ?>
 					<label for="lwa_user_remember_<?php echo $lwa['id'] ?>"><?php echo esc_html($msg); ?></label>
 					<input type="text" name="user_login" id="lwa_user_remember_<?php echo $lwa['id'] ?>" placeholder="<?php echo esc_attr($msg); ?>">
 				</div>
 				<?php
-				do_action('lostpassword_form');
-				do_action('lwa_lostpassword_form', $lwa);
+					do_action('lostpassword_form');
+					do_action('lwa_lostpassword_form', $lwa);
 				?>
 				<div class="lwa-submit-button">
 					<input type="submit" value="<?php esc_attr_e("Get New Password", 'login-with-ajax'); ?>" class="button-primary">
@@ -75,8 +84,10 @@
 		<?php endif; ?>
 		<?php if ( get_option('users_can_register') && !empty($lwa['registration']) && $lwa['registration'] == 1 ) : ?>
 			<div class="lwa-register" style="display:none;" >
-				<form class="registerform" action="<?php echo LoginWithAjax::get_register_url($lwa['template']); ?>" method="post">
+				<form class="registerform" action="<?php echo \LoginWithAjax::get_register_url($lwa['template']); ?>" method="post">
+					<?php do_action('lwa_register_form_before_title', $lwa); ?>
 					<p class="lwa-title"><strong><?php esc_html_e('Register For This Site','login-with-ajax'); ?></strong></p>
+					<?php do_action('lwa_register_form_after_title', $lwa); ?>
 					<p><?php esc_html_e('A password will be e-mailed to you.','login-with-ajax') ?></p>
 					<div class="lwa-username input-field">
 						<?php $msg = __('Username','login-with-ajax'); ?>
@@ -89,9 +100,9 @@
 						<input type="text" name="user_email" id="user_email_<?php echo $lwa['id'] ?>" placeholder="<?php echo esc_attr($msg); ?>">
 					</div>
 					<?php
-					//If you want other plugins to play nice, you need this:
-					do_action('register_form');
-					do_action('lwa_register_form', $lwa);
+						//If you want other plugins to play nice, you need this:
+						do_action('register_form');
+						do_action('lwa_register_form', $lwa);
 					?>
 					<div class="lwa-submit-button">
 						<input type="submit" class="button-primary" value="<?php esc_attr_e('Register', 'login-with-ajax'); ?>" tabindex="100">
@@ -101,5 +112,6 @@
 				</form>
 			</div>
 		<?php endif; ?>
+		<?php do_action('lwa_form_footer', $lwa); ?>
 	</div>
 </div>
