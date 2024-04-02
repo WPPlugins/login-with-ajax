@@ -57,6 +57,7 @@ class TwoFA {
 		include('2FA-method.php');
 		include('2FA-method-transport.php');
 		include('2FA-method-code.php');
+		do_action('lwa_2FA_before_load');
 		include('2FA-totp.php');
 		include('2FA-email.php');
 		include('2FA-backup.php');

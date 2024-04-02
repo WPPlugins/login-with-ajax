@@ -10,7 +10,7 @@ class Admin_Modals {
 		add_filter('admin_enqueue_scripts', array( static::class, 'admin_enqueue_scripts' ), 100);
 		add_filter('wp_ajax_lwa-admin-popup-modal', array( static::class, 'ajax' ));
 		add_filter('lwa_admin_notice_review-nudge_message', array( static::class, 'review_notice' ));
-		if( time() < 1709078400 ) {
+		if( time() < 1713096000 ) {
 			add_filter( 'lwa_admin_notice_promo-popup_message', array( static::class, 'promo_notice' ) );
 		}
 		add_filter( 'lwa_admin_notice_expired-reminder_message', array( static::class, 'expired_reminder_notice' ) );
@@ -60,7 +60,7 @@ class Admin_Modals {
 				$key = get_option('lwa_pro_api_key');
 				$pro_license_active = !(empty($key['until']) || $key['until'] < strtotime('+10 months'));
 			}
-			if( time() < 1709078400 && !empty($data['admin-modals']['promo-popup']) /*&& !$pro_license_active*/) {
+			if( time() < 1713096000 && !empty($data['admin-modals']['promo-popup']) /*&& !$pro_license_active*/) {
 				if( $data['admin-modals']['promo-popup'] == 1 || ($data['admin-modals']['promo-popup'] == 2 ) ) {
 					// enqueue script and load popup action
 					if( empty($data['admin-modals']['promo-popup-count']) ){
@@ -193,7 +193,7 @@ class Admin_Modals {
 					<div class="lwa pixelbones">
 						<header>
 							<a class="lwa-close-modal dismiss-modal" href="#"></a><!-- close modal -->
-							<div class="lwa-modal-title">Login With AJAX Pro - Limited Time 50% Off!</div>
+							<h4 class="lwa-modal-title">Login With AJAX Pro - Limited Time 50% Off!</h4>
 						</header>
 						<div class="lwa-modal-content has-image" style="--font-size:16px;">
 							<div>

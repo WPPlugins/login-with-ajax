@@ -44,11 +44,11 @@ Admin_Notices::$option_notices_name = 'lwa_admin_notices';
 //add notices and upgrade logic
 if( !get_option('lwa_version') ){
 	// add welcome message
-	$message = esc_html__("You have installed Login With AJAX 5.0! Check out our % for options and documentation links, also look out for the new Login With AJAX blocks on the widget and page builders.", 'login-with-ajax');
+	$message = esc_html__("You have installed Login With AJAX 4.2! Check out our %s for options and documentation links, also look out for the new Login With AJAX blocks on the widget and page builders.", 'login-with-ajax');
 	$settings_url = '<a href="'. admin_url('options-general.php?page=login-with-ajax') .'">'. esc_html__("settings page", 'login-with-ajax') .'</a>';
 	$message = sprintf($message, $settings_url);
 	
-	$Admin_Notice = new Admin_Notice('v4-upgrade', 'info', $message, 'all' );
+	$Admin_Notice = new Admin_Notice('upgrade', 'info', $message, 'all' );
 	Admin_Notices::add( $Admin_Notice );
 	add_option('lwa_data', $lwa_data_defaults);
 } else {
@@ -116,7 +116,7 @@ if( !get_option('lwa_version') ){
 		$settings_url = '<a href="'. admin_url('options-general.php?page=login-with-ajax') .'">'. esc_html__("settings page", 'login-with-ajax') .'</a>';
 		$message = sprintf($message, $settings_url, $settings_url);
 		
-		$Admin_Notice = new Admin_Notice('v4.2-upgrade', 'info', $message, 'all' );
+		$Admin_Notice = new Admin_Notice('upgrade', 'info', $message, 'all' );
 		Admin_Notices::add( $Admin_Notice );
 	}
 }
@@ -130,7 +130,7 @@ if( empty($current_version) || !isset($data['admin-modals']) ){ // if admin-moda
 	update_site_option('lwa_admin_notices', $data);
 }
 // temp promo
-if( time() < 1709078400 &&  version_compare($current_version, '4.2', '<')  ) {
+if( time() < 1713096000 &&  version_compare($current_version, '4.2', '<')  ) {
 	if( empty($data['admin-modals']) ) $data['admin-modals'] = array();
 	$data['admin-modals']['promo-popup'] = true;
 	update_site_option('lwa_admin_notices', $data);
