@@ -1,6 +1,7 @@
 <?php
 namespace Login_With_AJAX\TwoFA\Method;
 use WP_User;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Email extends Method_Code {
 	
@@ -18,8 +19,8 @@ class Email extends Method_Code {
 	}
 	
 	public static function send_code ( WP_User $user, $code ) {
-		$subject = '['. get_bloginfo('title') .'] ' . esc_html__('Email Verification Code');
-		$msg = __("To log into your account, please use the following code for the final verification step:<br><br>%2FACODE%<br><br>If you have not attempted to log into your account, it has not been accessed but your password was correctly entered so please log in and change your password immediately.",'login-with-ajax-pro');
+		$subject = '['. get_bloginfo('title') .'] ' . esc_html__('Email Verification Code', 'login-with-ajax');
+		$msg = /* translators: %2FACODE% is replaced with the verification code. */ __("To log into your account, please use the following code for the final verification step:<br><br>%2FACODE%<br><br>If you have not attempted to log into your account, it has not been accessed but your password was correctly entered so please log in and change your password immediately.",'login-with-ajax');
 		$msg = str_replace( array("<br>", '%2FACODE%'), array("\n\r", $code), $msg);
 		$data = array(
 			'subject' => $subject,

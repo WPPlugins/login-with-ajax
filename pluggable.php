@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 //Replaces the user registration welcome email, this is an exact copy of the wp_new_user_notification function with one if statement added us to circumvent the default email.
 //see comments starting //LWA for changes
 if ( !function_exists('wp_new_user_notification') ) :
@@ -32,11 +33,11 @@ function wp_new_user_notification( $user_id, $deprecated = null, $notify = '' ) 
 	// we want to reverse this for the plain text arena of emails.
 	$blogname = wp_specialchars_decode(get_option('blogname'), ENT_QUOTES);
 
-	$message  = sprintf(__('New user registration on your site %s:'), $blogname) . "\r\n\r\n";
-	$message .= sprintf(__('Username: %s'), $user->user_login) . "\r\n\r\n";
-	$message .= sprintf(__('E-mail: %s'), $user->user_email) . "\r\n";
+	$message  = sprintf( /* translators: %s: Site title. */ __('New user registration on your site %s:', 'login-with-ajax'), $blogname) . "\r\n\r\n";
+	$message .= sprintf( /* translators: %s: Username. */ __('Username: %s', 'login-with-ajax'), $user->user_login) . "\r\n\r\n";
+	$message .= sprintf( /* translators: %s: Email address. */ __('E-mail: %s', 'login-with-ajax'), $user->user_email) . "\r\n";
 
-	@wp_mail(get_option('admin_email'), sprintf(__('[%s] New User Registration'), $blogname), $message);
+	@wp_mail(get_option('admin_email'), sprintf( /* translators: %s: Site title. */ __('[%s] New User Registration', 'login-with-ajax'), $blogname), $message);
 
 	if ( 'admin' === $notify || (empty( $notify ) && empty($deprecated)) ) { //LWA - let this pass if there's a password to notify user with, <4.3 backwards compat
 		return;
@@ -63,14 +64,6 @@ function wp_new_user_notification( $user_id, $deprecated = null, $notify = '' ) 
     \LoginWithAjax::new_user_notification($user->user_login, $password_link, $user->user_email, $blogname, $deprecated);
     return;
 	//LWA Customizations END
-	
-	$message = sprintf(__('Username: %s'), $user->user_login) . "\r\n\r\n";
-	$message .= __('To set your password, visit the following address:') . "\r\n\r\n";
-	$message .= '<' . network_site_url("wp-login.php?action=rp&key=$key&login=" . rawurlencode($user->user_login), 'login') . ">\r\n\r\n";
-
-	$message .= wp_login_url() . "\r\n";
-
-	wp_mail($user->user_email, sprintf(__('[%s] Your username and password info'), $blogname), $message);
 }
 endif;
 

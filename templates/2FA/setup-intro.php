@@ -3,9 +3,10 @@
  * 2FA Setup Intro, user first sees this if they log in and need to (or are reminded to) setup 2FA
  *
  * @version 1.0.0
- * @package Login With Ajax
+ * @package AJAX Auth
  * @var WP_User $user
  */
+if ( ! defined( 'ABSPATH' ) ) exit;
 use Login_With_AJAX\TwoFA;
 $site_icon = get_site_icon_url();
 ?>
@@ -21,14 +22,14 @@ $site_icon = get_site_icon_url();
 	<?php if ( $is_mandatory ) : ?>
 		<p><?php esc_html_e('To continue logging in, you are required to set up at least one 2FA method for added security to your account.', 'login-with-ajax'); ?></p>
 	<?php elseif( $required_ts !== false ) : ?>
-		<p><?php echo sprintf( esc_html__('You have %s to enable 2FA verficiation methods, set one up now to avoid additional interruptions.', 'login-with-ajax'), human_time_diff( time(), $required_ts ) ) ; ?></p>
+		<p><?php echo sprintf( /* translators: %s: Time remaining, such as 3 days. */ esc_html__('You have %s to enable 2FA verficiation methods, set one up now to avoid additional interruptions.', 'login-with-ajax'), esc_html( human_time_diff( time(), $required_ts ) ) ) ; ?></p>
 	<?php else : ?>
-		<p><?php echo sprintf( esc_html__('You have %s to secure your account, at which point you will not be able to log in without administrator intervention.', 'login-with-ajax'), human_time_diff( time(), $required_ts ) ) ; ?></p>
+		<p><?php esc_html_e('Add a second verification step to keep your account safe, even if your password is compromised. You can set this up now, or skip it and do it later.', 'login-with-ajax'); ?></p>
 	<?php endif; ?>
 	<p class="lwa-2FA-footer-links">
-		<button href="#" class="button button-primary lwa-2FA-setup-start"><?php esc_html_e('Continue', 'login-with-ajax-pro'); ?></button>
+		<button href="#" class="button button-primary lwa-2FA-setup-start"><?php esc_html_e('Continue', 'login-with-ajax'); ?></button>
 		<?php if( !$is_mandatory ): ?>
-			<a class="button button-secondary lwa-2FA-setup-skip" href="<?php echo esc_attr(LoginWithAjax::getLoginRedirect($user)); ?>"><?php esc_html_e('Set Up Later', 'login-with-ajax-pro'); ?></a>
+			<a class="button button-secondary lwa-2FA-setup-skip" href="<?php echo esc_attr(LoginWithAjax::getLoginRedirect($user)); ?>"><?php esc_html_e('Set Up Later', 'login-with-ajax'); ?></a>
 		<?php endif; ?>
 	</p>
 </div>

@@ -3,6 +3,7 @@ namespace Login_With_AJAX\TwoFA\Method;
 
 use Login_With_AJAX\QRCode;
 use WP_User;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class TOTP extends Method {
 	
@@ -20,7 +21,7 @@ class TOTP extends Method {
 	 * @return string
 	 */
 	public static function get_text_select( $user ){
-		return esc_html__('Enter a code fom your 2FA App', 'login-with-ajax-pro');
+		return esc_html__('Enter a code fom your 2FA App', 'login-with-ajax');
 	}
 	
 	public static function get_text_request ( $user ) {
@@ -58,29 +59,30 @@ class TOTP extends Method {
 	 * @return array
 	 */
 	public static function verify( $response, $user ){
-		if( !empty($_REQUEST['2FA_code']) && preg_match('/^[0-9 ]{4,9}$/', $_REQUEST['2FA_code']) ) {
+		$code = !empty($_REQUEST['2FA_code']) ? sanitize_text_field( wp_unslash( $_REQUEST['2FA_code'] ) ) : '';
+		if( $code && preg_match('/^[0-9 ]{4,9}$/', $code) ) {
 			$secret = static::get_secret($user);
 			if ( $secret ) {
 				include(LOGIN_WITH_AJAX_PATH.'/assets/php/vendor/autoload.php');
 				$google2fa = new \PragmaRX\Google2FA\Google2FA();
-				$code = str_replace(' ', '', $_REQUEST['2FA_code']);
+				$code = str_replace(' ', '', $code);
 				if( $google2fa->verifyKey( $secret, $code) ){
 					// verified!
 					$response['result'] = true;
 				}else{
 					// invalid code
 					$response['result'] = false;
-					$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax-pro');
+					$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax');
 				}
 			} else {
 				// no valid method
 				$response['result'] = false;
 				$response['restart'] = true;
-				$response['error'] = esc_html__('Verification method unavailable, please try another method or contact us for further assistance.', 'login-with-ajax-pro');
+				$response['error'] = esc_html__('Verification method unavailable, please try another method or contact us for further assistance.', 'login-with-ajax');
 			}
 		} else {
 			$response['result'] = false;
-			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax-pro');
+			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax');
 		}
 		return $response;
 	}
@@ -100,8 +102,8 @@ class TOTP extends Method {
 		?>
 		<div class="lwa-2FA-code-input-wrap">
 			<div class="lwa-2FA-code-input">
-				<input type="text" name="2FA_code" inputmode="numeric" autocomplete="one-time-code" class="lwa-2FA-data-code" placeholder="<?php esc_html_e('Verification Code', 'login-with-ajax-pro'); ?>" style="">
-				<button type="submit" class="button-primary u-full-width"><?php esc_html_e('Verify', 'login-with-ajax-pro'); ?></button>
+				<input type="text" name="2FA_code" inputmode="numeric" autocomplete="one-time-code" class="lwa-2FA-data-code" placeholder="<?php esc_html_e('Verification Code', 'login-with-ajax'); ?>" style="">
+				<button type="submit" class="button-primary u-full-width"><?php esc_html_e('Verify', 'login-with-ajax'); ?></button>
 			</div>
 		</div>
 		<?php
@@ -137,10 +139,10 @@ class TOTP extends Method {
 		<div class="setup-totp-instructions">
 			<div class="setup-totp-secret">
 				<div class="totp-qr-code">
-					<?php echo static::get_qr_code( $user, $secret ); ?>
+					<?php echo static::get_qr_code( $user, $secret ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG from the bundled QR library containing only numeric attributes, kses would lowercase viewBox. ?>
 				</div>
 				<div class="totp-secret">
-					<?php echo $secret; ?>
+					<?php echo esc_html( $secret ); ?>
 				</div>
 			</div>
 			<div class="lwa-2FA-method-verification">
@@ -155,14 +157,14 @@ class TOTP extends Method {
 					<li><?php esc_html_e('Verify the generated code below.', 'login-with-ajax' ); ?></li>
 				</ol>
 				<div class="setup-verify-form totp-verify-code">
-					<input data-name="nonce"  type="hidden" value="<?php echo wp_create_nonce('2FA-setup-verify-' . static::$method . '-' . $user->ID); ?>" class="setup-verify-field">
-					<input data-name="secret" type="hidden" value="<?php echo $secret; ?>" class="setup-verify-field">
+					<input data-name="nonce"  type="hidden" value="<?php echo esc_attr( wp_create_nonce('2FA-setup-verify-' . static::$method . '-' . $user->ID) ); ?>" class="setup-verify-field">
+					<input data-name="secret" type="hidden" value="<?php echo esc_attr( $secret ); ?>" class="setup-verify-field">
 					<input data-name="code"   type="text"   placeholder="<?php esc_attr_e('Enter Code', 'login-with-ajax'); ?>" class="2FA-totp-verify-code setup-verify-field" aria-label="<?php esc_attr_e('Enter Code', 'login-with-ajax'); ?>"">
 					<input data-name="log"    type="hidden" value="<?php echo esc_attr($user->user_login); ?>" class="setup-verify-field">
 					<button type="button" class="setup-verify-button setup-verify-button-totp" data-txt="<?php esc_attr_e('Verifying ...', 'login-with-ajax'); ?>"><?php esc_html_e('Verify Code', 'login-with-ajax'); ?></button>
 				</div>
 				<mark class="error"></mark>
-				<?php if( $current_secret ) echo static::get_setup_status_reset_button(); ?>
+				<?php if( $current_secret ) echo wp_kses_post( static::get_setup_status_reset_button() ); ?>
 			</div>
 		</div>
 		<?php
@@ -173,11 +175,12 @@ class TOTP extends Method {
 		// check secret against supplied code in $_REQUEST, if authentication is valid, save secret to user meta and confirm verification setup, otherwise return error
 		// verify the code
 		if( !empty($_REQUEST['code']) && !empty($_REQUEST['secret']) ) {
-			if ( preg_match('/^[0-9 ]{4,9}$/', $_REQUEST['code']) ) {
-				$secret = $_REQUEST['secret'];
+			$code = sanitize_text_field( wp_unslash( $_REQUEST['code'] ) );
+			if ( preg_match('/^[0-9 ]{4,9}$/', $code) ) {
+				$secret = sanitize_text_field( wp_unslash( $_REQUEST['secret'] ) );
 				include_once( LOGIN_WITH_AJAX_PATH . '/assets/php/vendor/autoload.php' );
 				$google2fa = new \PragmaRX\Google2FA\Google2FA();
-				$code = str_replace( ' ', '', $_REQUEST['code'] );
+				$code = str_replace( ' ', '', $code );
 				if ( $google2fa->verifyKey( $secret, $code ) ) {
 					// verified! save secret and return html
 					$meta = \LoginWithAjax::get_user_meta( $user->ID, '2FA' );
@@ -200,7 +203,7 @@ class TOTP extends Method {
 		}
 		return array(
 			'result' => false,
-			'error' => esc_html__('Invalid verification code, please try again.', 'login-with-ajax-pro'),
+			'error' => esc_html__('Invalid verification code, please try again.', 'login-with-ajax'),
 		);
 	}
 }

@@ -3,6 +3,7 @@ namespace Login_With_AJAX\TwoFA\Method;
 
 use Login_With_AJAX\QRCode;
 use WP_User;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Backup extends Method {
 	
@@ -27,7 +28,7 @@ class Backup extends Method {
 	 * @return string
 	 */
 	public static function get_text_select( $user ){
-		return esc_html__('Enter a backup code.', 'login-with-ajax-pro');
+		return esc_html__('Enter a backup code.', 'login-with-ajax');
 	}
 	
 	public static function get_text_request ( $user ) {
@@ -65,26 +66,27 @@ class Backup extends Method {
 	 * @return array
 	 */
 	public static function verify( $response, $user ){
-		if( !empty($_REQUEST['2FA_code']) && preg_match('/^[0-9A-Za-z]{10}$/', $_REQUEST['2FA_code']) ) {
+		$backup_code = !empty($_REQUEST['2FA_code']) ? sanitize_text_field( wp_unslash( $_REQUEST['2FA_code'] ) ) : '';
+		if( $backup_code && preg_match('/^[0-9A-Za-z]{10}$/', $backup_code) ) {
 			$codes = self::get_codes( $user );
-			if( isset($codes[$_REQUEST['2FA_code']]) ) {
+			if( isset($codes[$backup_code]) ) {
 				// check if code was used already
-				if( $codes[$_REQUEST['2FA_code']] > 0 ) {
+				if( $codes[$backup_code] > 0 ) {
 					$response['result'] = false;
-					$response['error'] = esc_html__('Backup code already used, please try another.', 'login-with-ajax-pro');
+					$response['error'] = esc_html__('Backup code already used, please try another.', 'login-with-ajax');
 				} else {
 					$response['result'] = true;
 					$methods = \LoginWithAjax::get_user_meta( $user->ID, '2FA[methods]' );
-					$methods[ static::$method ]['codes'][$_REQUEST['2FA_code']] = time(); // mark code as used
+					$methods[ static::$method ]['codes'][$backup_code] = time(); // mark code as used
 					\LoginWithAjax::update_user_meta( $user->ID, '2FA[methods]', $methods );
 				}
 			} else {
 				$response['result'] = false;
-				$response['error'] = esc_html__('Invalid backup code, please try again.', 'login-with-ajax-pro');
+				$response['error'] = esc_html__('Invalid backup code, please try again.', 'login-with-ajax');
 			}
 		} else {
 			$response['result'] = false;
-			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax-pro');
+			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax');
 		}
 		return $response;
 	}
@@ -123,8 +125,8 @@ class Backup extends Method {
 		?>
 		<div class="lwa-2FA-code-input-wrap">
 			<div class="lwa-2FA-code-input">
-				<input type="text" name="2FA_code" inputmode="numeric" autocomplete="one-time-code" class="lwa-2FA-data-code" placeholder="<?php esc_html_e('Backup Code', 'login-with-ajax-pro'); ?>" style="">
-				<button type="submit" class="button-primary u-full-width"><?php esc_html_e('Verify', 'login-with-ajax-pro'); ?></button>
+				<input type="text" name="2FA_code" inputmode="numeric" autocomplete="one-time-code" class="lwa-2FA-data-code" placeholder="<?php esc_html_e('Backup Code', 'login-with-ajax'); ?>" style="">
+				<button type="submit" class="button-primary u-full-width"><?php esc_html_e('Verify', 'login-with-ajax'); ?></button>
 			</div>
 		</div>
 		<?php
@@ -143,12 +145,12 @@ class Backup extends Method {
 		foreach ( $codes as $code => $time ) {
 			if( $time > 0 ) $used++;
 		}
-		return sprintf( esc_html__('Backup codes are available (%1$d out of %2$d used).', 'login-with-ajax'), $used, count($codes) );
+		return sprintf( /* translators: %1$d: Number of codes used, %2$d: Total number of codes. */ esc_html__('Backup codes are available (%1$d out of %2$d used).', 'login-with-ajax'), $used, count($codes) );
 	}
 	
 	public static function setup ( $user, $single = false ) {
 		if( !$single ) {
-			echo '<h4>'. esc_html__('Recovery Options', 'login-with-ajax-pro') .'</h4>';
+			echo '<h4>'. esc_html__('Recovery Options', 'login-with-ajax') .'</h4>';
 		}
 		parent::setup( $user, $single);
 	}
@@ -167,10 +169,10 @@ class Backup extends Method {
 				<p><strong><?php esc_html_e('Generate new backup codes, they will be displayed here once for you to copy, and will then remain hidden until regenerated.', 'login-with-ajax'); ?></strong></p>
 			<?php endif; ?>
 			<div class="setup-verify-form backup-codes-generate">
-				<input data-name="nonce"  type="hidden" value="<?php echo wp_create_nonce('2FA-setup-verify-' . static::$method . '-' . $user->ID); ?>" class="setup-verify-field">
+				<input data-name="nonce"  type="hidden" value="<?php echo esc_attr( wp_create_nonce('2FA-setup-verify-' . static::$method . '-' . $user->ID) ); ?>" class="setup-verify-field">
 				<input data-name="log"    type="hidden" value="<?php echo esc_attr($user->user_login); ?>" class="setup-verify-field">
 				<button type="button" class="setup-verify-button setup-backup-codes-generate" data-txt="<?php esc_attr_e('Generating Codes...', 'login-with-ajax'); ?>"><?php esc_html_e('Generate Backup Codes', 'login-with-ajax'); ?></button>
-				<?php echo static::get_setup_status_reset_button(); ?>
+				<?php echo wp_kses_post( static::get_setup_status_reset_button() ); ?>
 			</div>
 			<mark class="error"></mark>
 		</div>
@@ -229,7 +231,7 @@ class Backup extends Method {
 		}
 		return array(
 			'result' => false,
-			'error' => esc_html__('No new codes generated, please try again.', 'login-with-ajax-pro'),
+			'error' => esc_html__('No new codes generated, please try again.', 'login-with-ajax'),
 		);
 	}
 }

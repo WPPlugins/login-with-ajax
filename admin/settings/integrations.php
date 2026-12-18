@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 	global $lwa_submit_button, $lwa_data, $wp_version;
 ?>
 <?php do_action('lwa_settings_integrations'); ?>
@@ -10,7 +11,7 @@
 		</th>
 		<td>
 			<input type="checkbox" name="lwa_integrate[buddypress]" value='1' class='wide' <?php echo ( !empty($lwa_data['integrate']['buddypress']) && $lwa_data['integrate']['buddypress'] == '1' ) ? 'checked="checked"':''; ?>>
-			<p><em><?php echo sprintf( esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), 'BuddyPress & <a href="https://buddyboss.com/" target="_blank">BuddyBoss</a>'); ?></em></p>
+			<p><em><?php echo sprintf( /* translators: %s: Plugin name. */ esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), 'BuddyPress & <a href="https://buddyboss.com/" target="_blank">BuddyBoss</a>'); ?></em></p>
 		</td>
 	</tr>
 	<tr valign="top">
@@ -19,7 +20,7 @@
 		</th>
 		<td>
 			<input type="checkbox" name="lwa_integrate[woocommerce]" value='1' class='wide' <?php echo ( !empty($lwa_data['integrate']['woocommerce']) && $lwa_data['integrate']['woocommerce'] == '1' ) ? 'checked="checked"':''; ?>>
-			<p><em><?php echo sprintf( esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), 'WooCommerce'); ?></em></p>
+			<p><em><?php echo sprintf( /* translators: %s: Plugin name. */ esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), 'WooCommerce'); ?></em></p>
 		</td>
 	</tr>
 	<tr valign="top">
@@ -28,7 +29,7 @@
 		</th>
 		<td>
 			<input type="checkbox" name="lwa_integrate[events-manager]" value='1' class='wide' <?php echo ( !empty($lwa_data['integrate']['events-manager']) && $lwa_data['integrate']['events-manager'] == '1' ) ? 'checked="checked"':''; ?>>
-			<p><em><?php echo sprintf( esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), '<a href="https://wp-events-plugin.com/" target="_blank">Events Manager</a>'); ?></em></p>
+			<p><em><?php echo sprintf( /* translators: %s: Plugin name. */ esc_html__('Enable %s integration to integrate our Ajaxify and 2FA features (if enabled) to account pages and login forms.', 'login-with-ajax'), '<a href="https://wp-events-plugin.com/" target="_blank">Events Manager</a>'); ?></em></p>
 		</td>
 	</tr>
 </table>
@@ -39,8 +40,8 @@
 	<p>
 		<?php esc_html_e('Add WhatsApp, Twillio (SMS & WhatsApp), Telegram and more!.', 'login-with-ajax'); ?>
 	</p>
-	<a href="https://loginwithajax.com/gopro/" class="button-primary" target="_blank"><?php esc_html_e('Go Pro!', 'login-with-ajax'); ?></a>
+	<a href="https://ajaxauth.com/gopro/" class="button-primary" target="_blank"><?php esc_html_e('Go Pro!', 'login-with-ajax'); ?></a>
 </div>
 <?php endif; ?>
 <?php do_action('lwa_settings_integrations_footer'); ?>
-<?php echo $lwa_submit_button; ?>
+<?php echo wp_kses_post( $lwa_submit_button ); ?>

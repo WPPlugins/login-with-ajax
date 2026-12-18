@@ -2,6 +2,7 @@
 namespace Login_With_AJAX\Passkeys;
 
 use lbuchs\WebAuthn\WebAuthn;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Server {
 	
@@ -18,20 +19,26 @@ class Server {
 		// check nonce, if so then process the request
 		$nonce_check = false;
 		if ( !empty($_REQUEST['fn'])  ) {
+			$fn_request = sanitize_text_field( wp_unslash( $_REQUEST['fn'] ) );
 			// check the nonce against users
-			if( in_array( $_REQUEST['fn'], array('getCreateArgs', 'processCreate', 'edit', 'delete') ) ) {
-				$nonce_check = \LoginWithAjax::check_user_and_nonce('lwa_passkeys_' . $_REQUEST['fn'] . '-', null, false);
+			if( in_array( $fn_request, array('getCreateArgs', 'processCreate', 'edit', 'delete') ) ) {
+				$nonce_check = \LoginWithAjax::check_user_and_nonce('lwa_passkeys_' . $fn_request . '-', null, false);
 			} else {
-				$nonce_check = check_ajax_referer('lwa_passkeys_' . $_REQUEST['fn'], 'nonce', false);
+				$nonce_check = check_ajax_referer('lwa_passkeys_' . $fn_request, 'nonce', false);
 			}
 		}
 		if ( !$nonce_check ) {
 			wp_send_json( array( 'success' => false, 'result' => false, 'msg' => 'Invalid nonce' ) );
 		}
+		if ( $nonce_check instanceof \WP_User && !static::can_manage_passkeys( $nonce_check ) ) {
+			wp_send_json( array( 'success' => false, 'result' => false, 'error' => esc_html__('You do not have permission to manage passkeys for this account.', 'login-with-ajax') ) );
+		}
 		
-		require_once 'webauthn/WebAuthn.php';
+		require_once __DIR__ . '/vendor/lbuchs/webauthn/WebAuthn.php';
 		try {
-			session_start();
+			if ( session_status() !== PHP_SESSION_ACTIVE ) {
+				session_start();
+			}
 			
 			// read get argument and post body
 			$fn = filter_input(INPUT_GET, 'fn');
@@ -68,6 +75,10 @@ class Server {
 				// get domain of site
 				$rpId = preg_replace('/^https?:\/\//', '', get_site_url());
 				$rpId = preg_replace('/\/.*$/', '', $rpId); // just the domain we need
+				$rpId = preg_replace('/:\d+$/', '', $rpId); // a relying party ID is a host name only, browsers reject one with a port
+				// the relying party name is what a passkey manager shows the user, fall back to the host if the site has no title
+				$rpName = wp_specialchars_decode( get_bloginfo('name'), ENT_QUOTES );
+				if( $rpName === '' ) $rpName = $rpId;
 				
 				// types selected on front end - all for nwo
 				$typeUsb = true;
@@ -91,7 +102,7 @@ class Server {
 				
 				// new Instance of the server library.
 				// make sure that $rpId is the domain name.
-				$WebAuthn = new WebAuthn('WebAuthn Library', $rpId, $formats);
+				$WebAuthn = new WebAuthn($rpName, $rpId, $formats);
 				
 				// add root certificates to validate new registrations
 				/*
@@ -116,7 +127,7 @@ class Server {
 					do {
 						$userId = wp_generate_uuid4();
 						$userId = preg_replace('/[^0-9a-z]/i', '', $userId);
-						$results = $wpdb->get_results('SELECT meta_value FROM '. $wpdb->usermeta . ' WHERE meta_key="lwa_passkey_id" AND meta_value="'. $userId .'"');
+						$results = $wpdb->get_results( $wpdb->prepare( 'SELECT meta_value FROM ' . $wpdb->usermeta . ' WHERE meta_key = %s AND meta_value = %s', 'lwa_passkey_id', $userId ) );
 					} while ( !empty($results) );
 					add_user_meta( $user->ID, 'lwa_passkey_id', $userId, true );
 				}
@@ -128,7 +139,7 @@ class Server {
 				$createArgs = $WebAuthn->getCreateArgs(\hex2bin($userId), $userName, $userDisplayName, 60*4, $requireResidentKey, $userVerification, $crossPlatformAttachment);
 				
 				//\LoginWithAjax::update_user_meta( $user->ID, 'passkeys[challenge]', $WebAuthn->getChallenge() );
-				$_SESSION['challenge'] = $WebAuthn->getChallenge();
+				$_SESSION['challenge'] = $WebAuthn->getChallenge()->getBinaryString();
 				
 				// return create args
 				wp_send_json( $createArgs );
@@ -140,7 +151,7 @@ class Server {
 				$attestationObject = base64_decode($post->attestationObject);
 				
 				// find challenge from user ID and make sure this lines up with user that's logged in to create the
-				$challenge = $_SESSION['challenge'] ?? '';
+				$challenge = static::get_session_challenge();
 				if( empty($challenge) ) {
 					wp_send_json( array( 'result' => false, 'success' => false, 'msg' => 'No challenge found for user' ) );
 				}
@@ -184,7 +195,7 @@ class Server {
 						)
 					));
 				} else {
-					wp_send_json( array( 'result' => false, 'success' => false, 'error' =>  sprintf( esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax-pro'), esc_html__('edited') ) ) );
+					wp_send_json( array( 'result' => false, 'success' => false, 'error' =>  sprintf( /* translators: %s: Action that failed, such as edited or deleted. */ esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax'), esc_html__('edited', 'login-with-ajax') ) ) );
 				}
 				
 			} else if ($fn === 'getGetArgs') {
@@ -208,7 +219,7 @@ class Server {
 				$getArgs = $WebAuthn->getGetArgs($ids, 60*4, $typeUsb, $typeNfc, $typeBle, $typeHyb, $typeInt, $userVerification);
 				
 				// save challange again, we may need it later
-				$_SESSION['challenge'] = $WebAuthn->getChallenge();
+				$_SESSION['challenge'] = $WebAuthn->getChallenge()->getBinaryString();
 				
 				wp_send_json( $getArgs );
 				
@@ -219,7 +230,7 @@ class Server {
 				$signature = base64_decode($post->signature);
 				$userHandle = base64_decode($post->userHandle);
 				$id = bin2hex(base64_decode($post->id));
-				$challenge = $_SESSION['challenge'] ?? '';
+				$challenge = static::get_session_challenge();
 				$credentialPublicKey = null;
 				
 				$user_id = static::get_user_id( bin2hex($userHandle) );
@@ -250,7 +261,7 @@ class Server {
 				// log in user
 				if ( !empty($post->testing) ) {
 					// this is a test request, we just return true
-					wp_send_json( array( 'result' => true, 'success' => true, 'message' => esc_html__('Your passkey is successfully registered and verified!', 'login-with-ajax-pro'), 'testing' => true ) );
+					wp_send_json( array( 'result' => true, 'success' => true, 'message' => esc_html__('Your passkey is successfully registered and verified!', 'login-with-ajax'), 'testing' => true ) );
 				} else {
 					remove_all_filters('lwa_authenticate'); //allow other LWA things to authenticate and trigger 2FA
 					remove_all_filters('lwa_login'); //allow other LWA things to authenticate and trigger 2FA
@@ -266,6 +277,8 @@ class Server {
 					}
 					// handle redirect_to
 					if( !empty($post->redirect_to) ) $_REQUEST['redirect_to'] = $post->redirect_to;
+					// handle a per-form refresh choice the same way a regular login does
+					if( isset($post->refresh) ) $_REQUEST['refresh'] = empty($post->refresh) ? 0 : 1;
 					// return login result like LWA does
 					wp_send_json( \LoginWithAjax::login_result( $user ) );
 				}
@@ -277,7 +290,7 @@ class Server {
 					if( static::delete_passkey( $user->ID, $post->id ) ) {
 						wp_send_json( array( 'result' => true, 'success' => true, 'message' => 'Passkey deleted.' ) );
 					} else {
-						wp_send_json( array( 'result' => false, 'success' => false, 'error' => sprintf( esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax-pro'), esc_html__('deleted') ) ) );
+						wp_send_json( array( 'result' => false, 'success' => false, 'error' => sprintf( /* translators: %s: Action that failed, such as edited or deleted. */ esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax'), esc_html__('deleted', 'login-with-ajax') ) ) );
 					}
 				} else {
 					// edge case, no translation
@@ -294,7 +307,7 @@ class Server {
 						if ( static::update_passkey( $user->ID, $passkey ) ) {
 							wp_send_json( array( 'result' => true, 'success' => true, 'message' => 'Passkey name updated.', 'label' => $passkey->label ) );
 						} else {
-							wp_send_json( array( 'result' => false, 'success' => false, 'error' => sprintf( esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax-pro'), esc_html__('edited') ) ) );
+							wp_send_json( array( 'result' => false, 'success' => false, 'error' => sprintf( /* translators: %s: Action that failed, such as edited or deleted. */ esc_html__('Passkey could not be %s, contact support for assistance.', 'login-with-ajax'), esc_html__('edited', 'login-with-ajax') ) ) );
 						}
 					} else {
 						// not found, edge so no translateion
@@ -311,6 +324,22 @@ class Server {
 		}
 	}
 	
+	/**
+	 * Checks if the current visitor may add, rename or delete passkeys on the given account.
+	 *
+	 * Logged-out visitors only get this while setting up 2FA for the first time, before the account has any second factor that a new passkey could sidestep.
+	 *
+	 * @param \WP_User $user
+	 * @return bool
+	 */
+	public static function can_manage_passkeys( $user ) {
+		if ( is_user_logged_in() ) {
+			return get_current_user_id() === $user->ID || current_user_can( 'edit_user', $user->ID );
+		}
+		$TwoFA = '\Login_With_AJAX\TwoFA';
+		return class_exists( $TwoFA ) && $TwoFA::is_enabled() && !$TwoFA::has_ready_method( $user );
+	}
+
 	/**
 	 * Updates or adds a passkey to the passkeys list of given User ID
 	 * @param int $user_id
@@ -331,13 +360,27 @@ class Server {
 				if( $pk->AAGUID === $passkey->AAGUID && $pk->credentialId !== $passkey->credentialId ) {
 					if( $pk->rpId === $passkey->rpId ) {
 						// only if registered for different URLs too, in case of multidomain installations
-						throw new \Exception( sprintf( __('This device has already been registered as "%s".', 'login-with-ajax-pro'), $pk->label ));
+						throw new \Exception( sprintf( /* translators: %s: Passkey label. */ __('This device has already been registered as "%s".', 'login-with-ajax'), $pk->label )); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- returned via wp_send_json() and shown with alert(), HTML escaping would corrupt it.
 					}
 				}
 			}
 		}
 		$result = update_user_meta( $user_id, 'lwa_passkeys', $passkeys );
 		return $result || $current_passkey == $passkey;
+	}
+	
+	/**
+	 * Returns the WebAuthn challenge stored in the session as a binary string.
+	 * It is stored as a string because a session started by another plugin before WebAuthn loads cannot rebuild a stored ByteBuffer object.
+	 *
+	 * @return string
+	 */
+	public static function get_session_challenge() {
+		$challenge = $_SESSION['challenge'] ?? '';
+		if ( $challenge instanceof \lbuchs\WebAuthn\Binary\ByteBuffer ) {
+			return $challenge->getBinaryString();
+		}
+		return is_string( $challenge ) ? $challenge : '';
 	}
 	
 	public static function get_passkey( $user_id, $passkey_id ) {
@@ -363,8 +406,7 @@ class Server {
 	public static function get_user_id ( $userId ) {
 		// find the user id from the passkey $userId
 		global $wpdb;
-		$sql = $wpdb->prepare('SELECT user_id FROM ' . $wpdb->usermeta . ' WHERE meta_key = "lwa_passkey_id" AND meta_value = %s', $userId);
-		$user_id = $wpdb->get_var($sql);
+		$user_id = $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM ' . $wpdb->usermeta . ' WHERE meta_key = %s AND meta_value = %s', 'lwa_passkey_id', $userId ) );
 		return $user_id;
 	}
 	

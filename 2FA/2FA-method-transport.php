@@ -43,13 +43,13 @@ class Method_Transport extends Method {
 	 */
 	public static function get_text_select( $user ){
 		$recipient = static::mask( static::transport()::get_recipient($user) );
-		return sprintf( esc_html__('Authenticate via %s for %s', 'login-with-ajax-pro'), static::get_name(), $recipient );
+		return sprintf( /* translators: %1$s: Verification method name, %2$s: Recipient. */ esc_html__('Authenticate via %1$s for %2$s', 'login-with-ajax'), static::get_name(), $recipient );
 	}
 	
 	public static function request ( $user ) {
 		$response = parent::request( $user );
 		if ( static::$authentication_timeout > 0 ) {
-			$response['text']['timeout'] = esc_html__('Your verification time has expired, please resend again.', 'login-with-ajax-pro');
+			$response['text']['timeout'] = esc_html__('Your verification time has expired, please resend again.', 'login-with-ajax');
 		}
 		return $response;
 	}
@@ -58,9 +58,9 @@ class Method_Transport extends Method {
 		// check we also have a saved username and chat ID to send authorizations to
 		$status = static::get_setup_status($user);
 		if( $status === 'complete' ) {
-			return sprintf( esc_html__('%1$ s is active for %2$s.', 'login-with-ajax'), static::get_name(), static::transport()::get_recipient($user) );
+			return sprintf( /* translators: %1$s: Verification method name, %2$s: Recipient. */ esc_html__('%1$s is active for %2$s.', 'login-with-ajax'), static::get_name(), static::transport()::get_recipient($user) );
 		} elseif ( $status === 'waiting-'. static::$verification ) {
-			return sprintf( esc_html__('Almost there! Check the message we sent to %s', 'login-with-ajax'), '<em>'.static::transport()::get_recipient($user).'</em>' );
+			return sprintf( /* translators: %s: Recipient. */ esc_html__('Almost there! Check the message we sent to %s', 'login-with-ajax'), '<em>'.static::transport()::get_recipient($user).'</em>' );
 		}
 		return '';
 	}

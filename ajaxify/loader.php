@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 if( !empty(LoginWithAjax::$data['ajaxify']) ) {
 	include('ajaxify.php');
 }

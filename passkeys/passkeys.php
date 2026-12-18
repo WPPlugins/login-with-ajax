@@ -1,6 +1,7 @@
 <?php
 namespace Login_With_AJAX\Passkeys;
 use Login_With_AJAX\TwoFA;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Passkeys {
 	public static function init(){
@@ -35,10 +36,10 @@ class Passkeys {
 	}
 	
 	public static function localize_script( $vars ) {
-		$user_id = !empty($_REQUEST['user_id']) && current_user_can('edit_users') ? $_REQUEST['user_id'] : get_current_user_id();
+		$user_id = !empty($_REQUEST['user_id']) && current_user_can('edit_users') ? absint( $_REQUEST['user_id'] ) : get_current_user_id();
 		$vars['passkeys'] = array(
 			'txt' => array(
-				'cancelled' => esc_html__('Passkey verification cancelled or not allowed, please try again.', 'login-with-ajax-pro'),
+				'cancelled' => esc_html__('Passkey verification cancelled or not allowed, please try again.', 'login-with-ajax'),
 			),
 			'url' => static::get_urls( $user_id ),
 		);

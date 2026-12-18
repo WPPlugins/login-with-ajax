@@ -76,26 +76,26 @@ trait Webhooks {
 	public static function get_webhook_commands() {
 		return array(
 			'authorize' => array(
-				'Authorize', esc_html__('Authorize', 'login-with-ajax-pro'),
-				'Yes', esc_html__('Yes'),
+				'Authorize', esc_html__('Authorize', 'login-with-ajax'),
+				'Yes', esc_html__('Yes', 'login-with-ajax'),
 			),
 			'accept' => array(
-				'Accept', esc_html__('Accept', 'login-with-ajax-pro'),
-				'Yes', esc_html__('Yes'),
+				'Accept', esc_html__('Accept', 'login-with-ajax'),
+				'Yes', esc_html__('Yes', 'login-with-ajax'),
 			),
 			'decline' => array(
-				'Decline', esc_html__('Decline', 'login-with-ajax-pro'),
-				'Reject', esc_html__('Reject', 'login-with-ajax-pro'),
-				'Cancel', esc_html__('Cancel'),
-				'No', esc_html__('No'),
+				'Decline', esc_html__('Decline', 'login-with-ajax'),
+				'Reject', esc_html__('Reject', 'login-with-ajax'),
+				'Cancel', esc_html__('Cancel', 'login-with-ajax'),
+				'No', esc_html__('No', 'login-with-ajax'),
 			),
 			'verify' => array(
-				'Verify', esc_html__('Verify', 'login-with-ajax-pro'),
-				'Accept', esc_html__('Accept', 'login-with-ajax-pro')
+				'Verify', esc_html__('Verify', 'login-with-ajax'),
+				'Accept', esc_html__('Accept', 'login-with-ajax')
 			),
 			'disconnect' => array(
-				'Disconnect', esc_html__('Disconnect', 'login-with-ajax-pro'),
-				'Decline', esc_html__('Decline', 'login-with-ajax-pro'),
+				'Disconnect', esc_html__('Disconnect', 'login-with-ajax'),
+				'Decline', esc_html__('Decline', 'login-with-ajax'),
 			)
 		);
 	}
@@ -192,7 +192,7 @@ trait Webhooks {
 			$user = wp_get_current_user();
 		}
 		//WPML global redirect
-		$lang = !empty($_REQUEST['lang']) ? sanitize_text_field($_REQUEST['lang']): get_locale();
+		$lang = !empty($_REQUEST['lang']) ? sanitize_text_field( wp_unslash( $_REQUEST['lang'] ) ): get_locale();
 		$redirect = str_replace('%USERNAME%', $user->user_login, $redirect);
 		$redirect = str_replace('%USERNICENAME%', $user->user_nicename, $redirect);
 		$redirect = str_replace("%LANG%", $lang.'/', $redirect);

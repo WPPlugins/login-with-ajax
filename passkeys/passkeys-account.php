@@ -3,6 +3,7 @@ namespace Login_With_AJAX\Passkeys;
 
 use Login_With_AJAX\TwoFA;
 use LoginWithAjax;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
  * Handles output of setup forms for users, such as on profile page, and also the UI-side of Passkey registration (Server object handles the AJAX side of things).
@@ -25,13 +26,14 @@ class Account {
 			// WC integration
 			add_action('woocommerce_edit_account_form', array( static::class, 'show_profile_fields_current_user' ) );
 		}
+		add_shortcode('ajaxauth_passkeys_editor', array( static::class, 'shortcode' ) );
 		add_shortcode('lwa_passkeys_editor', array( static::class, 'shortcode' ), 1 );
 	}
 	
 	public static function show_profile_fields( $user ) {
 		?>
-		<h3><?php esc_html_e("Passkeys", 'login-with-ajax-pro'); ?></h3>
-		<p><?php esc_html_e("Passkeys offer a secure and user-friendly login method without passwords, utilizing unique digital keys or biometric data from your device, like fingerprints or facial recognition, to ensure unparalleled security and protect your account from phishing and hacking.", 'login-with-ajax-pro'); ?></p>
+		<h3><?php esc_html_e("Passkeys", 'login-with-ajax'); ?></h3>
+		<p><?php esc_html_e("Passkeys offer a secure and user-friendly login method without passwords, utilizing unique digital keys or biometric data from your device, like fingerprints or facial recognition, to ensure unparalleled security and protect your account from phishing and hacking.", 'login-with-ajax'); ?></p>
 		<?php
 		self::editor( $user );
 	}
@@ -46,7 +48,7 @@ class Account {
 			$user = wp_get_current_user();
 			self::editor( $user );
 		} else {
-			echo '<p>' . esc_html__('You must be logged in to view this content.', 'login-with-ajax-pro') . '</p>';
+			echo '<p>' . esc_html__('You must be logged in to view this content.', 'login-with-ajax') . '</p>';
 		}
 		return ob_get_clean();
 	}
@@ -66,16 +68,16 @@ class Account {
 		<div class="lwa-wrapper lwa-bones">
 			<div class="lwa pixelbones lwa-passkeys-editor">
 				<header>
-					<div><?php esc_html_e('Your Passkeys', 'login-with-ajax-pro'); ?></div>
+					<div><?php esc_html_e('Your Passkeys', 'login-with-ajax'); ?></div>
 					<div>
 						<?php if ( $force_user || get_current_user_id() === $user->ID ) : ?>
-							<button type="button" class="lwa-passkey-button-add button button-primary" data-text-loading="<?php esc_attr_e('Adding...', 'login-with-ajax-pro'); ?>" data-nonce-get="<?php echo wp_create_nonce('lwa_passkeys_getCreateArgs'); ?>" data-nonce-process="<?php echo wp_create_nonce('lwa_passkeys_processCreate'); ?>"><?php esc_html_e('Add Passkey', 'login-with-ajax-pro'); ?></button>
+							<button type="button" class="lwa-passkey-button-add button button-primary" data-text-loading="<?php esc_attr_e('Adding...', 'login-with-ajax'); ?>" data-nonce-get="<?php echo esc_attr( wp_create_nonce('lwa_passkeys_getCreateArgs') ); ?>" data-nonce-process="<?php echo esc_attr( wp_create_nonce('lwa_passkeys_processCreate') ); ?>"><?php esc_html_e('Add Passkey', 'login-with-ajax'); ?></button>
 						<?php endif; ?>
 					</div>
 				</header>
 				<ul class="lwa-passkeys" data-multidomain="<?php echo $multidomain ? 1 : 0; ?>">
 					<li class="no-passkeys <?php if( count($passkeys) > 1 ) echo 'hidden'; ?>">
-						<?php esc_html_e('No passkeys registered', 'login-with-ajax-pro'); ?>
+						<?php esc_html_e('No passkeys registered', 'login-with-ajax'); ?>
 					</li>
 					<?php foreach( $passkeys as $passkey_id => $passkey ) : ?>
 						<li class="lwa-passkey <?php if ( $passkey_id == 0 ) echo 'passkey-template hidden'; ?>" data-passkey-id="<?php echo esc_attr( $passkey_id ); ?>">
@@ -83,25 +85,25 @@ class Account {
 								<svg viewBox="0 0 20.00 20.00" xmlns="http://www.w3.org/2000/svg" fill="#000000" stroke="#000000" stroke-width="0.0002"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" d="M16.6945 12.1334C16.3969 12.3459 16.3035 12.792 16.562 13.0505C16.8653 13.3538 16.8653 13.8454 16.562 14.1487L16.4444 14.2663C16.0763 14.6345 16.0763 15.2314 16.4444 15.5996C16.8126 15.9678 16.8126 16.5647 16.4444 16.9329L15.6869 17.6905C15.4916 17.8858 15.175 17.8858 14.9798 17.6905L13.8484 16.5592C13.6609 16.3716 13.5556 16.1173 13.5556 15.8521V12.4113C12.5045 11.912 11.7778 10.8407 11.7778 9.59961C11.7778 7.88139 13.1707 6.48849 14.8889 6.48849C16.6071 6.48849 18 7.88139 18 9.59961C18 10.6446 17.4848 11.5693 16.6945 12.1334ZM14.8889 8.26627C15.3798 8.26627 15.7778 8.66424 15.7778 9.15516C15.7778 9.64608 15.3798 10.044 14.8889 10.044C14.398 10.044 14 9.64608 14 9.15516C14 8.66424 14.398 8.26627 14.8889 8.26627Z" fill="#5C5F62"></path> <path d="M10.7017 11.0931C10.0031 10.9296 9.1829 10.8342 8.22222 10.8342C3.16667 10.8342 2 13.4757 2 14.7848C2 16.0939 3.04467 17.1552 4.33333 17.1552H12.1111C12.1484 17.1552 12.1854 17.1543 12.2222 17.1525V13.1552C11.5324 12.637 10.9975 11.9221 10.7017 11.0931Z" fill="#5C5F62"></path> <path d="M8 9C9.65685 9 11 7.65685 11 6C11 4.34315 9.65685 3 8 3C6.34315 3 5 4.34315 5 6C5 7.65685 6.34315 9 8 9Z" fill="#5C5F62"></path> </g></svg>
 								<div class="passkey-info">
 									<div class="passkey-label">
-										<?php esc_html_e( $passkey->label ); ?>
+										<?php echo esc_html( $passkey->label ); ?>
 									</div>
 									<div class="passkey-history">
-										<?php echo sprintf(esc_html__('Created on %s'), '<span class="created-on">' . date_i18n( get_option('date_format'), $passkey->created ) . '</span>' ); ?> |
+										<?php echo sprintf( /* translators: %s: Date the passkey was created. */ esc_html__('Created on %s', 'login-with-ajax'), '<span class="created-on">' . esc_html( date_i18n( get_option('date_format'), $passkey->created ) ) . '</span>' ); ?> |
 										<?php if( $passkey->last_used ) : ?>
-											<?php echo sprintf(esc_html__('Last used %s ago'), '<span class="last-used">' . human_time_diff( $passkey->last_used, time() ) . '</span>' ); ?>
+											<?php echo sprintf( /* translators: %s: Time since last use, such as 2 days. */ esc_html__('Last used %s ago', 'login-with-ajax'), '<span class="last-used">' . esc_html( human_time_diff( $passkey->last_used, time() ) ) . '</span>' ); ?>
 										<?php else : ?>
-											<?php esc_html_e('Never used', 'login-with-ajax-pro'); ?>
+											<?php esc_html_e('Never used', 'login-with-ajax'); ?>
 										<?php endif; ?>
 									</div>
 									<div class="passkey-domain">
-										<?php echo sprintf( esc_html__('Valid for %s', 'login-with-ajax-pro'), '<span class="passkey-rpId">'.esc_html($passkey->rpId).'</span>' ); ?>
+										<?php echo sprintf( /* translators: %s: Website domain. */ esc_html__('Valid for %s', 'login-with-ajax'), '<span class="passkey-rpId">'.esc_html($passkey->rpId).'</span>' ); ?>
 									</div>
 								</div>
 								<div class="passkey-actions">
-									<button type="button" class="lwa-passkey-button-edit button button-secondary" aria-label="<?php esc_html_e('Edit', 'login-with-ajax-pro'); ?>">
+									<button type="button" class="lwa-passkey-button-edit button button-secondary" aria-label="<?php esc_html_e('Edit', 'login-with-ajax'); ?>">
 										<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#545454"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 20H20.5M18 10L21 7L17 3L14 6M18 10L8 20H4V16L14 6M18 10L14 6" stroke="#5c5c5c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
 									</button>
-									<button type="button" class="lwa-passkey-button-delete button button-secondary" aria-label="<?php esc_html_e('Remove', 'login-with-ajax-pro'); ?>">
+									<button type="button" class="lwa-passkey-button-delete button button-secondary" aria-label="<?php esc_html_e('Remove', 'login-with-ajax'); ?>">
 										<svg class="loader hidden" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid">
 											<rect x="17.5" y="40" width="15" height="40" fill="#85a2b6">
 												<animate attributeName="y" repeatCount="indefinite" dur="1.4492753623188404s" calcMode="spline" keyTimes="0;0.5;1" values="14;30;30" keySplines="0 0.5 0.5 1;0 0.5 0.5 1" begin="-0.2898550724637681s"></animate>
@@ -122,12 +124,12 @@ class Account {
 							</div>
 							<div class="passkey-view passkey-editor hidden">
 								<div>
-									<input type="text" class="passkey-label" value="<?php esc_html_e( $passkey->label ); ?>" placeholder="<?php esc_attr_e('Passkey Label'); ?>">
-									<p><em><?php esc_html_e('Give this passkey a name for your own reference.', 'login-with-ajax-pro'); ?></em></p>
+									<input type="text" class="passkey-label" value="<?php echo esc_attr( $passkey->label ); ?>" placeholder="<?php esc_attr_e('Passkey Label', 'login-with-ajax'); ?>">
+									<p><em><?php esc_html_e('Give this passkey a name for your own reference.', 'login-with-ajax'); ?></em></p>
 								</div>
 								<div class="passkey-actions">
-									<button type="button" class="lwa-passkey-button-edit-save" data-text-loading="<?php esc_attr_e('Saving...', 'login-with-ajax-pro'); ?>"><?php esc_html_e('Save'); ?></button>
-									<button type="button" class="lwa-passkey-button-edit-cancel"><?php esc_html_e('Cancel'); ?></button>
+									<button type="button" class="lwa-passkey-button-edit-save" data-text-loading="<?php esc_attr_e('Saving...', 'login-with-ajax'); ?>"><?php esc_html_e('Save', 'login-with-ajax'); ?></button>
+									<button type="button" class="lwa-passkey-button-edit-cancel"><?php esc_html_e('Cancel', 'login-with-ajax'); ?></button>
 								</div>
 							</div>
 						</li>

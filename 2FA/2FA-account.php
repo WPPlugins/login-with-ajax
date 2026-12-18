@@ -3,6 +3,7 @@ namespace Login_With_AJAX\TwoFA;
 
 use Login_With_AJAX\TwoFA;
 use LoginWithAjax;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Account {
 	
@@ -25,6 +26,7 @@ class Account {
 		add_action('wp_ajax_lwa_2FA_setup_verify', array( static::class, 'setup_verify_ajax'));
 		add_action('lwa_ajax_2FA_setup_save', array( static::class, 'setup_save_ajax'));
 		// add shortcode to show editor
+		add_shortcode('ajaxauth_2FA_editor', array( static::class, 'shortcode' ) );
 		add_shortcode('lwa_2FA_editor', array( static::class, 'shortcode' ) );
 		
 		// BP integration
@@ -42,13 +44,13 @@ class Account {
 			$user = wp_get_current_user();
 			?>
 			<div class="lwa-wrapper lwa-bones">
-				<div class="lwa pixelbones lwa-2FA" id="lwa-2FA" data-verify-url="<?php echo admin_url('admin-ajax.php'); ?>">
+				<div class="lwa pixelbones lwa-2FA" id="lwa-2FA" data-verify-url="<?php echo esc_url( admin_url('admin-ajax.php') ); ?>">
 					<?php self::setup_form( $user ); ?>
 				</div>
 			</div>
 			<?php
 		} else {
-			echo '<p>' . esc_html__('You must be logged in to view this content.', 'login-with-ajax-pro') . '</p>';
+			echo '<p>' . esc_html__('You must be logged in to view this content.', 'login-with-ajax') . '</p>';
 		}
 		return ob_get_clean();
 	}
@@ -56,10 +58,10 @@ class Account {
 	public static function show_profile_fields_title ( $user ) {
 		ob_start();
 		?>
-		<h3><?php _e('Two Factor Authentication (2FA)','login-with-ajax'); ?></h3>
+		<h3><?php esc_html_e('Two Factor Authentication (2FA)','login-with-ajax'); ?></h3>
 		<p><?php esc_html_e('2FA provides an extra layer of security in case your username and password is compromised, preventing any attacker from logging into your account without further authentication. We recommend enabling at least one 2FA method to secure your account.', 'login-with-ajax'); ?></p>
 		<?php
-		echo apply_filters('lwa_2FA_account_show_profile_fields_title', ob_get_clean(), $user);
+		echo wp_kses_post( apply_filters('lwa_2FA_account_show_profile_fields_title', ob_get_clean(), $user) );
 	}
 	
 	/**
@@ -71,7 +73,7 @@ class Account {
 		static::show_profile_fields_title( $user );
 		?>
 		<div class="lwa-wrapper lwa-bones">
-			<div class="lwa pixelbones lwa-2FA" id="lwa-2FA" data-verify-url="<?php echo admin_url('admin-ajax.php'); ?>">
+			<div class="lwa pixelbones lwa-2FA" id="lwa-2FA" data-verify-url="<?php echo esc_url( admin_url('admin-ajax.php') ); ?>">
 				<div class="lwa-2FA-setup">
 				<?php
 					static::setup_form_methods( $user );
@@ -106,11 +108,11 @@ class Account {
 		$user_meta_saved = LoginWithAjax::get_user_meta( $user_id, '2FA' );
 		if ( $user_meta != $user_meta_saved ) {
 			// changes made to 2FA settings, we circumvent only if no attempts made to change email or password, in which case we let BP decide changes notification
-			$user_email     = sanitize_email( esc_html( trim( $_POST['email'] ) ) );
+			$user_email     = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 			$old_user_email = buddypress()->displayed_user->userdata->user_email;
 			if ( empty( $_POST['pass1'] ) && empty( $_POST['pass2'] ) && $user_email === $old_user_email ) {
 				// password and email unchanged, so we allow LWA to circumvent
-				bp_core_add_message( __( 'Your settings have been saved.', 'buddypress' ), 'success' );
+				bp_core_add_message( __( 'Your settings have been saved.', 'login-with-ajax' ), 'success' );
 				bp_core_redirect( $redirect_to );
 			}
 		}
@@ -148,10 +150,17 @@ class Account {
 	public static function setup_ajax() {
 		// get nonce and if verified then proceed
 		$user = LoginWithAjax::check_user_and_nonce('2FA-setup-');
+		if( !empty($user) && !is_user_logged_in() && TwoFA::has_ready_method( $user ) ) {
+			// setup before login is only for accounts that have no second factor yet
+			$user = false;
+		}
 		if( !empty($user) ) {
 			// check if user has methods available
 			foreach( TwoFA::$methods as $method ) {
 				if( $method::is_available() ) {
+					if( !is_user_logged_in() ) {
+						static::open_prelogin_setup( $user );
+					}
 					static::setup_welcome( $user );
 					exit();
 				}
@@ -163,13 +172,41 @@ class Account {
 		exit();
 	}
 	
+	/**
+	 * Opens a short window in which a logged-out user, whose account has no second factor yet, may enrol one before logging in.
+	 * @param \WP_User $user
+	 */
+	public static function open_prelogin_setup( $user ) {
+		set_transient( 'lwa_2FA_prelogin_setup_' . $user->ID, time(), 15 * MINUTE_IN_SECONDS );
+	}
+	
+	public static function close_prelogin_setup( $user ) {
+		delete_transient( 'lwa_2FA_prelogin_setup_' . $user->ID );
+	}
+	
+	/**
+	 * Whether 2FA setup changes may be made for this user in the current request.
+	 * @param \WP_User $user
+	 * @return bool
+	 */
+	public static function can_setup( $user ) {
+		if ( is_user_logged_in() ) {
+			return true;
+		}
+		// setup nonces made while logged out are shared by every logged-out client and outlive the account's first enrolment, so pre-login setup needs a window opened by setup_ajax() for this account
+		return (bool) get_transient( 'lwa_2FA_prelogin_setup_' . $user->ID );
+	}
+	
 	public static function setup_verify_ajax() {
 		// get nonce and if verified then proceed
 		if( !empty($_REQUEST['method']) ) {
 			$method_type = sanitize_key($_REQUEST['method']);
 			$user = LoginWithAjax::check_user_and_nonce( '2FA-setup-verify-' . $method_type .'-');
+			if( !empty($user) && !static::can_setup( $user ) ) {
+				$user = false;
+			}
 		}
-		if( !empty($user) && !empty($method_type) ) {
+		if( !empty($user) && !empty($method_type) && !empty(TwoFA::$methods[ $method_type ]) ) {
 			// check if user has methods available
 			$method = TwoFA::$methods[ $method_type ];
 			$response = $method::setup_verify( $user );
@@ -220,6 +257,12 @@ class Account {
 	public static function setup_save_ajax( $response ) {
 		// get nonce and if verified then proceed
 		$user = LoginWithAjax::check_user_and_nonce('2FA-setup-save-');
+		if( !empty($user) && !static::can_setup( $user ) ) {
+			return array(
+				'result' => false,
+				'error' => esc_html__('Your verification session has expired, please log in again.', 'login-with-ajax'),
+			);
+		}
 		if( !empty($user) ) {
 			// generate standard error response based on text functions
 			include_once('2FA-account.php');
@@ -236,6 +279,7 @@ class Account {
 						);
 					} else {
 						// verified, log user in and proceed
+						static::close_prelogin_setup( $user );
 						remove_all_filters( 'lwa_authenticate' ); // prevent other authentication methods from blocking the 2FA success
 						$response = LoginWithAjax::login(); // circumvent and get the regular login response as if a regular login was submitted
 						$response['verified_TwoFA'] = true;

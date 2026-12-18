@@ -145,7 +145,7 @@ class Admin_Notice {
 				$return = true;
 			}elseif( !empty($_REQUEST['page']) && $_REQUEST['page'] == 'login-with-ajax' ){
 				if( $this->where == 'plugin' || $this->where == 'settings' ) $return = true;
-			}elseif( is_network_admin() && !empty($_REQUEST['page']) && preg_match('/^login\-with\-ajax\-/', $_REQUEST['page']) ){
+			}elseif( is_network_admin() && !empty($_REQUEST['page']) && preg_match('/^login\-with\-ajax\-/', sanitize_text_field( wp_unslash( $_REQUEST['page'] ) )) ){
 				$return = $this->where == 'plugin' || $this->where == 'settings' || $this->where == 'network_admin';
 			}elseif( !empty($_REQUEST['page']) && ($this->where == $_REQUEST['page'] || (is_array($this->where) && in_array($_REQUEST['page'], $this->where))) ){
 				$return = true;
@@ -171,7 +171,7 @@ class Admin_Notice {
 		$url = add_query_arg( array('action' => $action, 'notice' => $this->name, 'nonce' => wp_create_nonce($action.$this->name.get_current_user_id()) ), admin_url('admin-ajax.php') );
 		?>
 		<div class="lwa-admin-notice notice notice-<?php echo esc_attr($this->what); ?> <?php if($this->dismissible) echo 'is-dismissible'?>" id="notice-<?php echo esc_attr($this->name); ?>" data-url="<?php echo esc_url($url); ?>">
-			<p><?php echo $this->message; ?></p>
+			<p><?php echo wp_kses_post( $this->message ); ?></p>
 		</div>
 		<?php
 		return true;

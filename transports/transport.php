@@ -55,8 +55,7 @@ class Transport {
 	public static function get_recipient_user( $recipient ) {
 		global $wpdb;
 		$meta_key = static::get_recipient_key();
-		$sql = $wpdb->prepare('SELECT user_id FROM '. $wpdb->usermeta . ' WHERE meta_key=%s AND meta_value=%s', $meta_key, $recipient);
-		$user_id = $wpdb->get_var($sql);
+		$user_id = $wpdb->get_var( $wpdb->prepare( 'SELECT user_id FROM ' . $wpdb->usermeta . ' WHERE meta_key=%s AND meta_value=%s', $meta_key, $recipient ) );
 		return ( $user_id ) ? get_user_by( 'id', $user_id ) : null;
 	}
 	
@@ -69,10 +68,9 @@ class Transport {
 	public static function disconnect_account( $recipient ) {
 		global $wpdb;
 		$meta_key = static::get_recipient_key();
-		$sql_part = $wpdb->prepare('FROM '. $wpdb->usermeta . ' WHERE (meta_key=%s AND meta_value=%s)', $meta_key, $recipient);
-		$user_ids = $wpdb->get_col('SELECT DISTINCT user_id '.$sql_part);
+		$user_ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT user_id FROM ' . $wpdb->usermeta . ' WHERE (meta_key=%s AND meta_value=%s)', $meta_key, $recipient ) );
 		if( count($user_ids) ) {
-			$result = $wpdb->query( 'DELETE ' . $sql_part );
+			$result = $wpdb->query( $wpdb->prepare( 'DELETE FROM ' . $wpdb->usermeta . ' WHERE (meta_key=%s AND meta_value=%s)', $meta_key, $recipient ) );
 			foreach ( $user_ids as $user_id ) {
 				delete_user_meta( $user_id, static::get_recipient_verified_key() );
 				$user = new \WP_User( $user_id );
@@ -117,22 +115,22 @@ class Transport {
 	public static function get_default_templates( $user = null ) {
 		$default_templates = array(
 			'disconnect' => array(
-				'success' => esc_html__( 'Your account has been successfully disconnected from our website. You can link you account again by registering on our website.', 'login-with-ajax-pro' ),
-				'error' => esc_html__( 'We could not disconnect your account from our website, please contact a site administrator about this.', 'login-with-ajax-pro' ),
+				'success' => esc_html__( 'Your account has been successfully disconnected from our website. You can link you account again by registering on our website.', 'login-with-ajax' ),
+				'error' => esc_html__( 'We could not disconnect your account from our website, please contact a site administrator about this.', 'login-with-ajax' ),
 			),
 			'verify' => array(
-				'success' => sprintf( esc_html__( 'Your account has been linked to user account %s on %s.', 'login-with-ajax-pro' ), '*%s*', get_site_url() ) . "\n\n" . esc_html__( 'You can disconnect this account and repeat the registration process.', 'login-with-ajax-pro' ),
-				'error' => esc_html__( 'We could not verify your account, please contact a site administrator about this.', 'login-with-ajax-pro' ),
-				'declined' => sprintf( esc_html__( 'Your account will not be linked to the user account %s on %s.', 'login-with-ajax-pro' ), '*%s*', get_site_url()),
+				'success' => sprintf( /* translators: %1$s: Username, %2$s: Site URL. */ esc_html__( 'Your account has been linked to user account %1$s on %2$s.', 'login-with-ajax' ), '*%s*', get_site_url() ) . "\n\n" . esc_html__( 'You can disconnect this account and repeat the registration process.', 'login-with-ajax' ),
+				'error' => esc_html__( 'We could not verify your account, please contact a site administrator about this.', 'login-with-ajax' ),
+				'declined' => sprintf( /* translators: %1$s: Username, %2$s: Site URL. */ esc_html__( 'Your account will not be linked to the user account %1$s on %2$s.', 'login-with-ajax' ), '*%s*', get_site_url()),
 			),
 			'verify-setup' => array(
-				'code' => sprintf( esc_html__( 'Please confirm your number with code %s on %s.', 'login-with-ajax-pro' ), '%CODE%', get_site_url() ) . "\n\n" . esc_html__( 'You can disconnect this account and repeat the registration process.', 'login-with-ajax-pro' ),
-				'authorize' => sprintf( esc_html__( 'Do you allow %s to send you messages?', 'login-with-ajax-pro' ), get_site_url() ),
-				'changed' => sprintf( esc_html__( 'You have disconnected from %s and your account is now associated with %s', 'login-with-ajax-pro' ), get_site_url(), '%s' ),
+				'code' => sprintf( /* translators: %1$s: Verification code, %2$s: Site URL. */ esc_html__( 'Please confirm your number with code %1$s on %2$s.', 'login-with-ajax' ), '%CODE%', get_site_url() ) . "\n\n" . esc_html__( 'You can disconnect this account and repeat the registration process.', 'login-with-ajax' ),
+				'authorize' => sprintf( /* translators: %s: Site URL. */ esc_html__( 'Do you allow %s to send you messages?', 'login-with-ajax' ), get_site_url() ),
+				'changed' => sprintf( /* translators: %1$s: Site URL, %2$s: Username. */ esc_html__( 'You have disconnected from %1$s and your account is now associated with %2$s', 'login-with-ajax' ), get_site_url(), '%s' ),
 			),
 			'general' => array(
-				'user' => sprintf( esc_html__( 'Hello! This is the authentication service for %s. You are linked to an account on our site.', 'login-with-ajax-pro' ), get_site_url() ),
-				'guest' => sprintf( esc_html__( 'Hello! This is the authentication service for %s. We do not have an account linked to you, please log in and register it on our website.', 'login-with-ajax-pro' ), get_site_url() ),
+				'user' => sprintf( /* translators: %s: Site URL. */ esc_html__( 'Hello! This is the authentication service for %s. You are linked to an account on our site.', 'login-with-ajax' ), get_site_url() ),
+				'guest' => sprintf( /* translators: %s: Site URL. */ esc_html__( 'Hello! This is the authentication service for %s. We do not have an account linked to you, please log in and register it on our website.', 'login-with-ajax' ), get_site_url() ),
 			),
 		);
 		if ( $user instanceof \WP_User ) {
@@ -159,7 +157,7 @@ class Transport {
 			$template = $templates['verify-setup'][$verification];
 			if ( $verification === 'code' ) {
 				// first save verification code
-				$code = rand(100000,999999);
+				$code = wp_rand(100000,999999);
 				\LoginWithAjax::update_user_meta( $user->ID, static::$method . '[verify_code]', $code );
 				$template = str_replace( '%CODE%', $code, $template);
 			}

@@ -5,6 +5,7 @@ use Login_With_AJAX\Passkeys\Frontend;
 use Login_With_AJAX\Passkeys\Account;
 use Login_With_AJAX\TwoFA;
 use WP_User;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Passkeys extends Method {
 	
@@ -25,8 +26,13 @@ class Passkeys extends Method {
 	}
 	
 	public static function lwa_2FA_login_response( $response, $user ) {
+		$urls = \Login_With_AJAX\Passkeys\Passkeys::get_urls( $user->ID );
+		if( TwoFA::has_ready_method( $user ) ) {
+			// login is still waiting for the second factor, so only hand out what is needed to log in with an existing passkey
+			$urls = array_intersect_key( $urls, array( 'get' => true, 'verify' => true ) );
+		}
 		$response['passkeys'] = array(
-			'url' => \Login_With_AJAX\Passkeys\Passkeys::get_urls( $user->ID ),
+			'url' => $urls,
 		);
 		return $response;
 	}
@@ -43,7 +49,7 @@ class Passkeys extends Method {
 	 * @return string
 	 */
 	public static function get_text_select( $user ){
-		return esc_html__('Use a Passkey.', 'login-with-ajax-pro');
+		return esc_html__('Use a Passkey.', 'login-with-ajax');
 	}
 	
 	public static function get_text_request ( $user ) {
@@ -82,26 +88,27 @@ class Passkeys extends Method {
 	 * @return array
 	 */
 	public static function verify( $response, $user ){
-		if( !empty($_REQUEST['2FA_code']) && preg_match('/^[0-9A-Za-z]{10}$/', $_REQUEST['2FA_code']) ) {
+		$backup_code = !empty($_REQUEST['2FA_code']) ? sanitize_text_field( wp_unslash( $_REQUEST['2FA_code'] ) ) : '';
+		if( $backup_code && preg_match('/^[0-9A-Za-z]{10}$/', $backup_code) ) {
 			$codes = self::get_codes( $user );
-			if( isset($codes[$_REQUEST['2FA_code']]) ) {
+			if( isset($codes[$backup_code]) ) {
 				// check if code was used already
-				if( $codes[$_REQUEST['2FA_code']] > 0 ) {
+				if( $codes[$backup_code] > 0 ) {
 					$response['result'] = false;
-					$response['error'] = esc_html__('Backup code already used, please try another.', 'login-with-ajax-pro');
+					$response['error'] = esc_html__('Backup code already used, please try another.', 'login-with-ajax');
 				} else {
 					$response['result'] = true;
 					$methods = \LoginWithAjax::get_user_meta( $user->ID, '2FA[methods]' );
-					$methods[ static::$method ]['codes'][$_REQUEST['2FA_code']] = time(); // mark code as used
+					$methods[ static::$method ]['codes'][$backup_code] = time(); // mark code as used
 					\LoginWithAjax::update_user_meta( $user->ID, '2FA[methods]', $methods );
 				}
 			} else {
 				$response['result'] = false;
-				$response['error'] = esc_html__('Invalid backup code, please try again.', 'login-with-ajax-pro');
+				$response['error'] = esc_html__('Invalid backup code, please try again.', 'login-with-ajax');
 			}
 		} else {
 			$response['result'] = false;
-			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax-pro');
+			$response['error'] = esc_html__('Incorrect verification code, please try again.', 'login-with-ajax');
 		}
 		return $response;
 	}
@@ -121,7 +128,7 @@ class Passkeys extends Method {
 	/* Setup Function */
 	
 	public static function get_setup_description () {
-		return esc_html__("Passkeys offer a secure and user-friendly login method without passwords, utilizing unique digital keys or biometric data from your device, like fingerprints or facial recognition, to ensure unparalleled security and protect your account from phishing and hacking.", 'login-with-ajax-pro');
+		return esc_html__("Passkeys offer a secure and user-friendly login method without passwords, utilizing unique digital keys or biometric data from your device, like fingerprints or facial recognition, to ensure unparalleled security and protect your account from phishing and hacking.", 'login-with-ajax');
 	}
 	
 	public static function get_setup_status_ready_text ( $user ) {
@@ -137,7 +144,7 @@ class Passkeys extends Method {
 		$methods = TwoFA::get_available_methods( $user );
 		if( count($methods) > 1 ) {
 			?>
-			<h4><?php _e('Two Factor Authentication (2FA)','login-with-ajax'); ?></h4>
+			<h4><?php esc_html_e('Two Factor Authentication (2FA)','login-with-ajax'); ?></h4>
 			<p><?php esc_html_e('2FA provides an extra layer of security in case your username and password is compromised, preventing any attacker from logging into your account without further authentication. We recommend enabling at least one 2FA method to secure your account.', 'login-with-ajax'); ?></p>
 			<?php
 		}

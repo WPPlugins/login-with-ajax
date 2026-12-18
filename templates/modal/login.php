@@ -2,8 +2,9 @@
 /*
  * This is the page users will see logged out.
  * You can edit this, but for upgrade safety you should copy and modify this file into a folder.
- * See https://docs.loginwithajax.com/advanced/templates/ for more information.
+ * See https://docs.ajaxauth.com/advanced/templates/ for more information.
 */
+if ( ! defined( 'ABSPATH' ) ) exit;
 /* @var array $lwa  Array of data supplied to widget */
 
 // set default template to be loaded within the modal window, allows for other templates to call the modal template with their own templates within the modal box.
@@ -26,7 +27,7 @@ $lwa['lwa_classes'] = empty($lwa['lwa_classes']) ? $lwa_classes : $lwa['lwa_clas
 		<?php if( empty($lwa['modal_button_html']) ) : ?>
 			<button type="button" class="lwa-modal-trigger-el"><?php esc_html_e('Log In', 'login-with-ajax'); ?></button>
 		<?php else : ?>
-			<?php echo $lwa['modal_button_html']; // this should have only come via PHP not shortcodes or widget ?>
+			<?php echo $lwa['modal_button_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- only settable via PHP, stripped from shortcode and block attributes. ?>
 		<?php endif; ?>
 	</div>
 </div>

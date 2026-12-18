@@ -1,5 +1,6 @@
 <?php
 namespace Login_With_AJAX;
+if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * 
  * @author marcus
@@ -20,7 +21,7 @@ class Notices implements \Iterator, \JsonSerializable {
         $this->set_cookies = $set_cookies == true;
         if( $this->set_cookies ){
             if( !empty($_COOKIE['lwa_notices']) ) {
-                $notices = json_decode(base64_decode($_COOKIE['lwa_notices']), true);
+                $notices = json_decode(base64_decode( sanitize_text_field( wp_unslash( $_COOKIE['lwa_notices'] ) ) ), true);
                 if( is_array($notices) ){
 	                $this->notices = $notices;
 	                setcookie('lwa_notices', '', time() - 3600, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true); //unset the cookie

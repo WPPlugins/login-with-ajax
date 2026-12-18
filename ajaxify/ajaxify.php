@@ -1,5 +1,6 @@
 <?php
 namespace Login_With_AJAX;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 /*
  * This is the first version of this add-on, some structural things may change here as we make refinements.
@@ -45,7 +46,7 @@ class AJAXify {
 	public static function register_scripts_and_styles(){
 		//Enqueue scripts - Only one script enqueued here.... theme CSS takes priority, then default JS
 		$filename = defined('WP_DEBUG') && WP_DEBUG ? 'ajaxify' : 'ajaxify.min';
-		wp_register_script("login-with-ajax-ajaxify", plugin_dir_url(__FILE__). $filename . '.js', array('login-with-ajax'), LOGIN_WITH_AJAX_VERSION);
+		wp_register_script("login-with-ajax-ajaxify", plugin_dir_url(__FILE__). $filename . '.js', array('login-with-ajax'), LOGIN_WITH_AJAX_VERSION, false);
 	}
 	
 	public static function enqueue_scripts(){

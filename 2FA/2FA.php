@@ -2,6 +2,7 @@
 namespace Login_With_AJAX;
 use Login_With_AJAX\TwoFA\Account;
 use LoginWithAjax, WP_User, WP_Error;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 /*
  * This is the first version of this add-on, some structural things may change here as we make refinements.
@@ -36,6 +37,21 @@ class TwoFA {
 	 * @var int
 	 */
 	public static $authentication_timeout = 600;
+	/**
+	 * Failed verification attempts allowed per 2FA session before the session is invalidated and the user must log in again.
+	 * @var int
+	 */
+	public static $max_attempts = 5;
+	/**
+	 * Failed verification attempts allowed per user within $lockout_period, across all 2FA sessions, before verification is refused until the period ends.
+	 * @var int
+	 */
+	public static $max_user_attempts = 10;
+	/**
+	 * Seconds that the per-user failed attempt count covers.
+	 * @var int
+	 */
+	public static $lockout_period = 3600;
 	/**
 	 * Stores logged in cookie value for use in 2FA
 	 * @var string
@@ -87,7 +103,7 @@ class TwoFA {
 		$filename = defined('WP_DEBUG') && WP_DEBUG ? '2FA' : '2FA.min';
 		$path = plugin_dir_url(__FILE__). $filename;
 		wp_register_style("login-with-ajax-2FA", $path . '.css', array('login-with-ajax'), LOGIN_WITH_AJAX_VERSION);
-		wp_register_script("login-with-ajax-2FA", $path . '.js', array('login-with-ajax'), LOGIN_WITH_AJAX_VERSION);
+		wp_register_script("login-with-ajax-2FA", $path . '.js', array('login-with-ajax'), LOGIN_WITH_AJAX_VERSION, false);
 	}
 	
 	public static function enqueue(){
@@ -212,7 +228,8 @@ class TwoFA {
 							// find the device and see if this is within days of allowed time without re-authentication, if not just require 2FA
 							if ( !empty( $_COOKIE['lwa-2FA-id'] ) ) {
 								$meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
-								if ( !empty( $meta['devices'][ $_COOKIE['lwa-2FA-id'] ] ) && $meta['devices'][ $_COOKIE['lwa-2FA-id'] ] > ( time() - ( DAY_IN_SECONDS * $days ) ) ) {
+								$device_id = sanitize_text_field( wp_unslash( $_COOKIE['lwa-2FA-id'] ) );
+								if ( !empty( $meta['devices'][ $device_id ] ) && $meta['devices'][ $device_id ] > ( time() - ( DAY_IN_SECONDS * $days ) ) ) {
 									static::$force_authentication = false;
 								}
 							}
@@ -231,7 +248,7 @@ class TwoFA {
 						static::$authentication_required = $user;
 						if ( static::$force_authentication ) {
 							// user cannot proceed without verifying an enabled method, or setting up 2FA, cut-off the login now
-							$user = new WP_Error( 'lwa_2FA_required', esc_html__( 'Further authentication required to log in.', 'login-with-ajax-pro' ) );
+							$user = new WP_Error( 'lwa_2FA_required', esc_html__( 'Further authentication required to log in.', 'login-with-ajax' ) );
 						} else {
 							// user can proceed with login, but we'll need to trigger 2FA setup further on
 							// add filter so that current page load will have working nonces
@@ -241,7 +258,7 @@ class TwoFA {
 						add_action('wp_footer', array( static::class, 'authenticate_footer'));
 					} elseif ( $setup_mandatory ) {
 						// edge - user has no methods available to them, but setup is mandatory so user cannot proceed further.
-						$user = new WP_Error( 'lwa_2FA_required', esc_html__( 'Account requires 2FA setup, but no methods are available for you, please contact an administrator to unlock your account.', 'login-with-ajax-pro' ) );
+						$user = new WP_Error( 'lwa_2FA_required', esc_html__( 'Account requires 2FA setup, but no methods are available for you, please contact an administrator to unlock your account.', 'login-with-ajax' ) );
 					}
 				}
 				
@@ -271,9 +288,16 @@ class TwoFA {
 			$ready_methods = static::get_ready_methods( $user );
 			// prepare response to trigger modal
 			$response['result'] = true; // we'll say it's true as this isn't really a complete fail, they logged in correctly
-			$response['message'] = esc_html__('Please proceed with additional login verfication steps.', 'login-with-ajax-pro');
+			$response['message'] = esc_html__('Please proceed with additional login verfication steps.', 'login-with-ajax');
 			$response['skip'] = true;
 			// show setup or request 2FA
+			if( !empty($ready_methods) && static::is_locked_out( $user ) ) {
+				$response['result'] = false;
+				$response['skip'] = false;
+				$response['message'] = '';
+				$response['error'] = static::get_lockout_error();
+				return $response;
+			}
 			if( !empty($ready_methods) ) {
 				// get 2FA settings
 				$TwoFA = LoginWithAjax::$data['2FA'];
@@ -282,7 +306,10 @@ class TwoFA {
 				// add user meta - note that in the future we'll add methods when user requests a specific method to verify with
 				$user_meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
 				if( !empty($user_meta) ) {
-					if( empty( $user_meta['id']) ) $user_meta['id'] = $uuid;
+					if( empty( $user_meta['id']) ) {
+						$user_meta['id'] = $uuid;
+						update_user_meta( $user->ID, 'lwa_2FA_attempts', 0 );
+					}
 					$user_meta['ts'] = time(); // reset time regardless
 					if( empty($user_meta['methods']) ) $user_meta['methods'] = array();
 				}else{
@@ -291,6 +318,7 @@ class TwoFA {
 						'ts' => time(),
 						'methods' => array(),
 					);
+					update_user_meta( $user->ID, 'lwa_2FA_attempts', 0 );
 				}
 				$meta = apply_filters('lwa_2FA_usermeta', $user_meta , $user);
 				LoginWithAjax::update_user_meta( $user->ID, '2FA[verification]', $meta ); // overwrite any previous one
@@ -316,10 +344,10 @@ class TwoFA {
 				$response['TwoFA'] = array(
 					'id' => $user_meta['id'],
 					'methods' => $methods,
-					'user' => $_REQUEST['log'], // as submitted to avoid exposing extra info
+					'user' => isset( $_REQUEST['log'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['log'] ) ) : '', // as submitted to avoid exposing extra info
 					'nonce' => wp_create_nonce('2FA-'.$user_meta['id']),
 					'timeout_time' => time() + static::$authentication_timeout,
-					'timeout_error' => esc_html__('Your verification session has expired, please log in again.', 'login-with-ajax-pro'),
+					'timeout_error' => esc_html__('Your verification session has expired, please log in again.', 'login-with-ajax'),
 				);
 				// in the event there's a default method, we'll include it in the response
 				if( count($response['TwoFA']['methods']) === 1 ){
@@ -340,7 +368,7 @@ class TwoFA {
 				// provide ajax link for setting up a new method, let user proceed with login
 				$response['TwoFA']['setup_url'] = add_query_arg( array(
 					'action' => 'lwa_2FA_setup',
-					'log' => $_REQUEST['log'],
+					'log' => isset( $_REQUEST['log'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['log'] ) ) : '',
 					'nonce' => wp_create_nonce('2FA-setup-'.$user->ID),
 				), admin_url('admin-ajax.php') );
 				$response['skip'] = true; // let JS handle statusElement after loading setup form
@@ -353,8 +381,9 @@ class TwoFA {
 	public static function ajax( $response ){
 		if( !empty($_REQUEST['2FA_request']) && !empty($_REQUEST['2FA']) ){
 			$method = sanitize_key($_REQUEST['2FA']);
-			if( !empty($_REQUEST['log']) && !empty($_REQUEST['2FA_id']) && wp_verify_nonce($_REQUEST['nonce'], '2FA-'.$_REQUEST['2FA_id']) ){
-				$user = is_email($_REQUEST['log']) ? get_user_by('email', $_REQUEST['log']) : get_user_by('login', $_REQUEST['log']);
+			if( !empty($_REQUEST['log']) && !empty($_REQUEST['2FA_id']) && !empty($_REQUEST['nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), '2FA-'.sanitize_text_field( wp_unslash( $_REQUEST['2FA_id'] ) ) ) ){
+				$log = sanitize_text_field( wp_unslash( $_REQUEST['log'] ) );
+				$user = is_email($log) ? get_user_by('email', $log) : get_user_by('login', $log);
 				if( $user instanceof WP_User ){
 					$user_meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
 					if( !empty($user_meta['id']) && $user_meta['id'] === $_REQUEST['2FA_id'] ){
@@ -378,25 +407,45 @@ class TwoFA {
 		$response['result'] = false; // guilty until proven innocent
 		$response['2FA'] = 'request';
 		$response['action'] = '2FA_verify';
-		$admin_error = esc_html__('Please try again or contact an administrator if this issue persists.', 'login-with-ajax-pro');
+		$admin_error = esc_html__('Please try again or contact an administrator if this issue persists.', 'login-with-ajax');
 		if( !empty($_REQUEST['log']) && !empty($_REQUEST['pwd']) && !empty($_REQUEST['2FA_id']) && !empty($_REQUEST['2FA']) ) {
 			// first, get the usern
-			$user = is_email($_REQUEST['log']) ? get_user_by('email', $_REQUEST['log']) : get_user_by('login', $_REQUEST['log']);
+			$log = sanitize_text_field( wp_unslash( $_REQUEST['log'] ) );
+			$user = is_email($log) ? get_user_by('email', $log) : get_user_by('login', $log);
 			if( $user instanceof WP_User ){
 				// now get meta and compare codes
 				$user_meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
 				if( !empty($user_meta['id']) && $user_meta['id'] === $_REQUEST['2FA_id'] ){
 					// verify the timestamp to make sure we're within time
 					if( $user_meta['ts'] > (time() - static::$authentication_timeout ) ){
-						$response['error'] = esc_html__('Could not validate your verification method due to an unknown error.', 'login-with-ajax-pro') . ' ' . $admin_error;
-						$response = apply_filters('lwa_2FA_verify_'.sanitize_key($_REQUEST['2FA']), $response, $user);
+						$method_type = sanitize_key($_REQUEST['2FA']);
+						// authorize methods are polled while waiting for approval on another device, so only guessable methods count towards the attempt limits
+						$method_class = !empty(static::$methods[$method_type]) ? static::$methods[$method_type] : false;
+						$limit_attempts = $method_class && $method_class::$verification !== 'authorize';
+						if( $limit_attempts ) {
+							$attempt = static::reserve_attempt( $user );
+							if( $attempt !== true ) {
+								static::invalidate_session( $user );
+								$response['error'] = $attempt === 'lwa_2FA_user_attempts' ? static::get_lockout_error() : esc_html__('Too many incorrect verification attempts, please log in again.', 'login-with-ajax');
+								$response['restart'] = true;
+								return $response;
+							}
+						}
+						$response['error'] = esc_html__('Could not validate your verification method due to an unknown error.', 'login-with-ajax') . ' ' . $admin_error;
+						$response = apply_filters('lwa_2FA_verify_'.$method_type, $response, $user);
+						if( $response['result'] !== true && $limit_attempts && (int) get_user_meta( $user->ID, 'lwa_2FA_attempts', true ) >= static::get_max_attempts( $user ) ) {
+							static::invalidate_session( $user );
+							$response['error'] = esc_html__('Too many incorrect verification attempts, please log in again.', 'login-with-ajax');
+							$response['restart'] = true;
+						}
 						if( $response['result'] === true ){
+							static::reset_attempts( $user );
 							// verified, log user in and proceed
 							remove_all_filters('lwa_authenticate'); // prevent other authentication methods from blocking the 2FA success
 							$response = LoginWithAjax::login(); // circumvent and get the regular login response as if a regular login was submitted
 							$response['verified_TwoFA'] = true;
 							if( empty($response['message']) ) {
-								$response['message'] = esc_html__('Verification complete! Logging you in now...', 'login-with-ajax-pro');
+								$response['message'] = esc_html__('Verification complete! Logging you in now...', 'login-with-ajax');
 							}
 							// wrap things up... update and potentially delete the request session
 							if( !empty(LoginWithAjax::$data['2FA']['when']) && LoginWithAjax::$data['2FA']['when'] === '1' ){
@@ -421,20 +470,20 @@ class TwoFA {
 							do_action('lwa_2FA_authenticated', $user);
 						}
 					}else{
-						$response['error'] = esc_html__('Your verification session has expired, please log in again.', 'login-with-ajax-pro');
+						$response['error'] = esc_html__('Your verification session has expired, please log in again.', 'login-with-ajax');
 						$response['restart'] = true;
 					}
 					// we're here, now pass it on for method verfiication
 				}else{
-					$response['error'] = esc_html__('Could not verify credentials.', 'login-with-ajax-pro') . ' ' . $admin_error;
+					$response['error'] = esc_html__('Could not verify credentials.', 'login-with-ajax') . ' ' . $admin_error;
 					$response['restart'] = true;
 				}
 			}else{
-				$response['error'] = esc_html__('Could not verify credentials.', 'login-with-ajax-pro') . ' ' . $admin_error;
+				$response['error'] = esc_html__('Could not verify credentials.', 'login-with-ajax') . ' ' . $admin_error;
 				$response['restart'] = true;
 			}
 		} else {
-			$response['error'] = esc_html__('Could not verify code, no valid ID provided.', 'login-with-ajax-pro') . ' ' . $admin_error;
+			$response['error'] = esc_html__('Could not verify code, no valid ID provided.', 'login-with-ajax') . ' ' . $admin_error;
 			$response['restart'] = true;
 		}
 		return $response;
@@ -446,23 +495,119 @@ class TwoFA {
 			$method = static::$methods[$method];
 			$user_meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
 			// verify the timestamp to make sure we're within time
-			if ( $user_meta['ts'] > ( time() - static::$authentication_timeout ) ) {
+			if ( static::is_locked_out( $user ) ) {
+				$response['error'] = static::get_lockout_error();
+				$response['restart'] = true;
+			} elseif ( $user_meta['ts'] > ( time() - static::$authentication_timeout ) ) {
 				$response = $method::request( $user );
 			} else {
-				$response['error'] = esc_html__( 'Your verification session has expired, please log in again.', 'login-with-ajax-pro' );
+				$response['error'] = esc_html__( 'Your verification session has expired, please log in again.', 'login-with-ajax' );
 				$response['restart'] = true;
 			}
 		}
 		return $response;
 	}
-	
+
+	public static function get_max_attempts( $user ) {
+		return absint( apply_filters('lwa_2FA_max_attempts', static::$max_attempts, $user) );
+	}
+
+	public static function get_max_user_attempts( $user ) {
+		return absint( apply_filters('lwa_2FA_max_user_attempts', static::$max_user_attempts, $user) );
+	}
+
+	public static function get_lockout_period( $user ) {
+		return absint( apply_filters('lwa_2FA_lockout_period', static::$lockout_period, $user) );
+	}
+
+	public static function get_lockout_error() {
+		return esc_html__('Too many incorrect verification attempts, please try again later.', 'login-with-ajax');
+	}
+
+	/**
+	 * Checks if the user has used up their failed verification attempts for the current lockout period.
+	 * @param WP_User $user
+	 * @return bool
+	 */
+	public static function is_locked_out( $user ) {
+		$window_start = (int) get_user_meta( $user->ID, 'lwa_2FA_user_attempts_ts', true );
+		$attempts = (int) get_user_meta( $user->ID, 'lwa_2FA_user_attempts', true );
+		return $window_start > time() - static::get_lockout_period( $user ) && $attempts >= static::get_max_user_attempts( $user );
+	}
+
+	/**
+	 * Uses up one verification attempt for the user's current 2FA session and for the user overall, before the code is checked.
+	 *
+	 * @param WP_User $user
+	 * @return true|string True if an attempt is available, otherwise the meta key of the limit that was reached.
+	 */
+	public static function reserve_attempt( $user ) {
+		global $wpdb;
+		$now = time();
+		if ( !metadata_exists( 'user', $user->ID, 'lwa_2FA_user_attempts_ts' ) ) {
+			add_user_meta( $user->ID, 'lwa_2FA_user_attempts_ts', $now, true );
+		}
+		$limits = array(
+			'lwa_2FA_attempts' => static::get_max_attempts( $user ),
+			'lwa_2FA_user_attempts' => static::get_max_user_attempts( $user ),
+		);
+		foreach ( $limits as $meta_key => $limit ) {
+			if ( !metadata_exists( 'user', $user->ID, $meta_key ) ) {
+				add_user_meta( $user->ID, $meta_key, 0, true );
+			}
+		}
+		// counters are changed with conditional SQL updates so that parallel requests cannot all read the same count and each get a guess
+		$window_reset = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->usermeta} SET meta_value = %d WHERE user_id = %d AND meta_key = 'lwa_2FA_user_attempts_ts' AND CAST(meta_value AS UNSIGNED) <= %d", $now, $user->ID, $now - static::get_lockout_period( $user ) ) );
+		if ( $window_reset ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->usermeta} SET meta_value = 0 WHERE user_id = %d AND meta_key = 'lwa_2FA_user_attempts'", $user->ID ) );
+		}
+		$result = true;
+		foreach ( $limits as $meta_key => $limit ) {
+			$reserved = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->usermeta} SET meta_value = CAST(meta_value AS UNSIGNED) + 1 WHERE user_id = %d AND meta_key = %s AND CAST(meta_value AS UNSIGNED) < %d", $user->ID, $meta_key, $limit ) );
+			if ( !$reserved ) {
+				$result = $meta_key;
+				break;
+			}
+		}
+		wp_cache_delete( $user->ID, 'user_meta' );
+		return $result;
+	}
+
+	/**
+	 * Clears failed attempt counters after a successful verification.
+	 * @param WP_User $user
+	 * @return void
+	 */
+	public static function reset_attempts( $user ) {
+		delete_user_meta( $user->ID, 'lwa_2FA_attempts' );
+		delete_user_meta( $user->ID, 'lwa_2FA_user_attempts' );
+		delete_user_meta( $user->ID, 'lwa_2FA_user_attempts_ts' );
+	}
+
+	/**
+	 * Ends the current 2FA session and discards any codes issued in it, keeping remembered devices. The session attempt counter is left as is so requests already in flight stay refused, it is reset when the next session starts.
+	 * @param WP_User $user
+	 * @return void
+	 */
+	public static function invalidate_session( $user ) {
+		$user_meta = LoginWithAjax::get_user_meta( $user->ID, '2FA[verification]' );
+		if ( is_array( $user_meta ) ) {
+			unset( $user_meta['id'], $user_meta['ts'], $user_meta['methods'] );
+		}
+		if ( empty( $user_meta ) ) {
+			LoginWithAjax::delete_user_meta( $user->ID, '2FA[verification]' );
+		} else {
+			LoginWithAjax::update_user_meta( $user->ID, '2FA[verification]', $user_meta );
+		}
+	}
+
 	public static function footer(){
 		if( did_action('lwa_2FA_form_footer') ) return; //only one modal needed
-		$cancelled_msg = esc_html__('Verification process cancelled, please try again.', 'login-with-ajax-pro');
+		$cancelled_msg = esc_html__('Verification process cancelled, please try again.', 'login-with-ajax');
 		$wp_login = did_action('login_head') && TwoFA::$authentication_required ? 1:0;
 		?>
 		<?php do_action('lwa_2FA_form_before'); ?>
-		<div class="lwa-modal-overlay lwa-2FA-modal" id="lwa-2FA-modal" data-cancel-message="<?php echo esc_html($cancelled_msg); ?>" data-prevent-close="1" data-is-wp-login="<?php echo $wp_login; ?>">
+		<div class="lwa-modal-overlay lwa-2FA-modal" id="lwa-2FA-modal" data-cancel-message="<?php echo esc_html($cancelled_msg); ?>" data-prevent-close="1" data-is-wp-login="<?php echo esc_attr( $wp_login ); ?>">
 			<div class="lwa-modal-popup">
 				<?php include(LoginWithAjax::locate_template('2FA/modal.php')); ?>
 			</div><!-- modal -->
@@ -477,10 +622,10 @@ class TwoFA {
 	public static function authenticate_footer(){
 		// output some LWA script to trigger the 2FA modal as if user had logged in with given payload
 		if( empty($_REQUEST['log']) ) {
-			$_REQUEST['log'] = $_REQUEST['username'];
+			$_REQUEST['log'] = isset( $_REQUEST['username'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['username'] ) ) : '';
 		}
 		if( empty($_REQUEST['pwd']) ) {
-			$_REQUEST['pwd'] = $_REQUEST['password'];
+			$_REQUEST['pwd'] = isset( $_REQUEST['password'] ) ? $_REQUEST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- passwords must reach wp_signon() unaltered.
 		}
 		if( empty($_REQUEST['rememberme']) ) {
 			$_REQUEST['rememberme'] = 0;
@@ -488,9 +633,9 @@ class TwoFA {
 		?>
 		<form class="hidden lwa-form" id="lwa_2FA_footer_form">
 			<span id="lwa_2FA_footer_form_status"></span>
-			<input type="hidden" name="log" value="<?php echo esc_attr($_REQUEST['log']); ?>">
-			<input type="hidden" name="pwd" value="<?php echo esc_attr($_REQUEST['pwd']); ?>">
-			<input type="hidden" name="rememberme" value="<?php echo esc_attr($_REQUEST['rememberme']); ?>">
+			<input type="hidden" name="log" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['log'] ) ) ); ?>">
+			<input type="hidden" name="pwd" value="<?php echo esc_attr( wp_unslash( $_REQUEST['pwd'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passwords must reach wp_signon() unaltered. ?>">
+			<input type="hidden" name="rememberme" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_REQUEST['rememberme'] ) ) ); ?>">
 		</form>
 		<script>
 			document.addEventListener('lwa_2FA_loaded', function(){

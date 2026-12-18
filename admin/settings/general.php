@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 global $lwa_submit_button, $lwa_data, $wp_version;
 $templates = \LoginWithAjax::get_templates_data();
 ?>
@@ -29,7 +30,7 @@ $templates = \LoginWithAjax::get_templates_data();
 							<input type="hidden" name="lwa_template_color[H]" value="<?php echo !empty($lwa_data['template_color']['H']) ? absint($lwa_data['template_color']['H']) : 220; ?>" id="lwa-template-hsl-h">
 							<input type="hidden" name="lwa_template_color[S]" value="<?php echo !empty($lwa_data['template_color']['S']) ? absint($lwa_data['template_color']['S']) : 86; ?>" id="lwa-template-hsl-s">
 							<input type="hidden" name="lwa_template_color[L]" value="<?php echo !empty($lwa_data['template_color']['L']) ? absint($lwa_data['template_color']['L']) : 57; ?>" id="lwa-template-hsl-l">
-							<input type="text" value="<?php echo \LoginWithAjax::get_color_hsl(true); ?>" id="lwa-template-colorpicker" data-default-color="hsl(220,86,57)">
+							<input type="text" value="<?php echo esc_attr( \LoginWithAjax::get_color_hsl(true) ); ?>" id="lwa-template-colorpicker" data-default-color="hsl(220,86,57)">
 							<p><em><?php esc_html_e("Choose the color to base buttons and links off.", 'login-with-ajax'); ?></em></p>
 						</div>
 						<div id="lwa-hue-preview" style="border: 2px dotted #dedede; padding:10px 20px 20px; margin-top:20px;">
@@ -64,8 +65,8 @@ $templates = \LoginWithAjax::get_templates_data();
 			</th>
 			<td>
 				<input style="margin:0px; padding:0px; width:auto;" type="checkbox" name="lwa_legacy" value='1' class='wide' <?php echo ( !empty($lwa_data['legacy']) ) ? 'checked':''; ?>>
-				<p><em><?php esc_html_e("Login with AJAX 4.0 introduces new templates, replacing the previous templates. Leave this enabled if you still use any of these old templates in shortcodes or widgets and don't want to change them automatically. This may also apply to any templates you've overriden or created in your own themes.", 'login-with-ajax'); ?></em></p>
-				<p><em><?php echo sprintf(esc_html("Please see our %s on our documentation site for more information about what has changed and how it may affect you.", 'login-with-ajax'), '<a href="https://docs.loginwithajax.com/migrate-v3/">'. esc_html('Migration Guide') .'</a>'); ?></em></p>
+				<p><em><?php esc_html_e("AJAX Auth 4.0 introduces new templates, replacing the previous templates. Leave this enabled if you still use any of these old templates in shortcodes or widgets and don't want to change them automatically. This may also apply to any templates you've overriden or created in your own themes.", 'login-with-ajax'); ?></em></p>
+				<p><em><?php echo sprintf(esc_html("Please see our %s on our documentation site for more information about what has changed and how it may affect you.", 'login-with-ajax'), '<a href="https://docs.ajaxauth.com/migrate-v3/">'. esc_html('Migration Guide') .'</a>'); ?></em></p>
 			</td>
 		</tr>
 	<?php endif; ?>
@@ -85,4 +86,4 @@ $templates = \LoginWithAjax::get_templates_data();
 	</tr>
 </table>
 <?php do_action('lwa_settings_page_general'); ?>
-<?php echo $lwa_submit_button; ?>
+<?php echo wp_kses_post( $lwa_submit_button ); ?>

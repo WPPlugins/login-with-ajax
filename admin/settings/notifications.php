@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 global $lwa_submit_button, $lwa_data, $wp_version;
 $templates = \LoginWithAjax::get_templates_data();
 ?>
@@ -28,7 +29,7 @@ $templates = \LoginWithAjax::get_templates_data();
 			<input type="text" name="lwa_notification_subject" value='<?php echo (!empty($lwa_data['notification_subject'])) ? esc_attr($lwa_data['notification_subject']) : ''; ?>' class='wide'>
 			<em><?php self::ph_esc(esc_html__("<code>%USERNAME%</code> will be replaced with a username.", 'login-with-ajax')); ?></em><br>
 			<?php if( version_compare($wp_version, '4.3', '>=') ): ?>
-				<em><strong><?php echo sprintf(esc_html__("%s will be replaced with a link to set the user password.", 'login-with-ajax'), '<code>%PASSWORDURL%</code>'); ?></strong></em><br>
+				<em><strong><?php echo sprintf( /* translators: %s: Placeholder tag. */ esc_html__("%s will be replaced with a link to set the user password.", 'login-with-ajax'), '<code>%PASSWORDURL%</code>'); ?></strong></em><br>
 			<?php else: ?>
 				<em><?php self::ph_esc(esc_html__("<code>%PASSWORDURL%</code> will be replaced with the user's password.", 'login-with-ajax')); ?></em><br>
 			<?php endif; ?>
@@ -38,7 +39,7 @@ $templates = \LoginWithAjax::get_templates_data();
 	</tr>
 	<tr valign="top">
 		<th>
-			<label><?php _e("Message", 'login-with-ajax'); ?></label>
+			<label><?php esc_html_e("Message", 'login-with-ajax'); ?></label>
 		</th>
 		<td>
 			<?php
@@ -71,7 +72,7 @@ The team at %BLOGNAME%', 'login-with-ajax');
 			<textarea name="lwa_notification_message" class='wide' style="width:100%; height:250px;"><?php echo esc_html($lwa_data['notification_message']); ?></textarea>
 			<em><?php self::ph_esc(esc_html__("<code>%USERNAME%</code> will be replaced with a username.", 'login-with-ajax')); ?></em><br>
 			<?php if( version_compare($wp_version, '4.3', '>=') ): ?>
-				<em><strong><?php echo sprintf(esc_html__("%s will be replaced with a link to set the user password.", 'login-with-ajax'), '<code>%PASSWORDURL%</code>'); ?></strong></em><br>
+				<em><strong><?php echo sprintf( /* translators: %s: Placeholder tag. */ esc_html__("%s will be replaced with a link to set the user password.", 'login-with-ajax'), '<code>%PASSWORDURL%</code>'); ?></strong></em><br>
 			<?php else: ?>
 				<em><?php self::ph_esc(esc_html__("<code>%PASSWORDURL%</code> will be replaced with the user's password.", 'login-with-ajax')); ?></em><br>
 			<?php endif; ?>
@@ -81,4 +82,4 @@ The team at %BLOGNAME%', 'login-with-ajax');
 	</tr>
 </table	>
 <?php do_action('lwa_settings_page_notifications'); ?>
-<?php echo $lwa_submit_button; ?>
+<?php echo wp_kses_post( $lwa_submit_button ); ?>

@@ -1,6 +1,7 @@
 <?php
 namespace Login_With_AJAX;
 use LoginWithAjax;
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 // Class initialization
 class Admin{
@@ -8,9 +9,10 @@ class Admin{
 	public static function init() {
 		$lwa = get_option('lwa_data');
 		add_action ( 'admin_menu', array ('\Login_With_AJAX\Admin', 'menus') );
-		if( !empty($_REQUEST['lwa_dismiss_notice']) && wp_verify_nonce($_REQUEST['_nonce'], 'lwa_notice_'.$_REQUEST['lwa_dismiss_notice']) && current_user_can('manage_options') ){
-			if( key_exists($_REQUEST['lwa_dismiss_notice'], $lwa['notices']) ){
-			    unset($lwa['notices'][$_REQUEST['lwa_dismiss_notice']]);
+		$dismiss_notice = !empty($_REQUEST['lwa_dismiss_notice']) ? sanitize_text_field( wp_unslash( $_REQUEST['lwa_dismiss_notice'] ) ) : '';
+		if( $dismiss_notice && isset($_REQUEST['_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_nonce'] ) ), 'lwa_notice_'.$dismiss_notice) && current_user_can('manage_options') ){
+			if( key_exists($dismiss_notice, $lwa['notices']) ){
+			    unset($lwa['notices'][$dismiss_notice]);
 			    if( empty($lwa['notices']) ) unset($lwa['notices']); 
     			update_option('lwa_data', $lwa);
 			}
@@ -25,7 +27,7 @@ class Admin{
 		Admin_Notices::$option_notices_name = 'lwa_admin_notices';
 		
 		// disable legacy notice on settings save
-		if( !empty($_POST['lwasubmitted']) && current_user_can('list_users') && wp_verify_nonce($_POST['_nonce'], 'login-with-ajax-admin'.get_current_user_id()) ) {
+		if( !empty($_POST['lwasubmitted']) && current_user_can('list_users') && isset($_POST['_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_nonce'] ) ), 'login-with-ajax-admin'.get_current_user_id()) ) {
 			if (!empty($lwa_data['legacy']) && empty($_POST['lwa_legacy'])) {
 				Admin_Notices::remove('v4-legacy');
 			}
@@ -35,7 +37,7 @@ class Admin{
 	
 	public static function register_scripts_and_styles(){
 		$js_file = defined('WP_DEBUG') && WP_DEBUG ? 'login-with-ajax-admin.js' : 'login-with-ajax-admin.min.js';
-		wp_register_script( "login-with-ajax-admin", LOGIN_WITH_AJAX_URL."assets/js/$js_file", array( 'login-with-ajax', 'wp-color-picker', 'iris' ), LOGIN_WITH_AJAX_VERSION );
+		wp_register_script( "login-with-ajax-admin", LOGIN_WITH_AJAX_URL."assets/js/$js_file", array( 'login-with-ajax', 'wp-color-picker', 'iris' ), LOGIN_WITH_AJAX_VERSION, false );
 		$css_file = defined('WP_DEBUG') && WP_DEBUG ? 'login-with-ajax-admin.css' : 'login-with-ajax-admin.min.css';
 		wp_register_style( "login-with-ajax-admin", LOGIN_WITH_AJAX_URL."assets/css/$css_file", array(), LOGIN_WITH_AJAX_VERSION );
 		// load scripts on lwa settings page
@@ -52,7 +54,7 @@ class Admin{
 	}
 	
 	public static function menus(){
-		$page = add_options_page('Login With Ajax', 'Login With Ajax', 'manage_options', 'login-with-ajax', array('\Login_With_AJAX\Admin','options'));
+		$page = add_options_page('AJAX Auth', 'AJAX Auth', 'manage_options', 'login-with-ajax', array('\Login_With_AJAX\Admin','options'));
 		add_action('admin_head-'.$page, array('\Login_With_AJAX\Admin','options_head'));
 	}
 
@@ -63,7 +65,7 @@ class Admin{
     		<div class="updated notice notice-success is-dismissible password_link">
                 <p>
                     <?php esc_html_e("Since WordPress 4.3 passwords are not emailed to users anymore, they're replaced with a link to create a new password.", 'login-with-ajax'); ?>
-                    <a href="<?php echo admin_url('options-general.php?page=login-with-ajax'); ?>"><?php esc_html_e("Check your registration email template.", 'login-with-ajax'); ?></a>
+                    <a href="<?php echo esc_url( admin_url('options-general.php?page=login-with-ajax') ); ?>"><?php esc_html_e("Check your registration email template.", 'login-with-ajax'); ?></a>
                 </p>
                 <button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php esc_html_e('Dismiss','login-with-ajax') ?></span></button>
             </div>
@@ -72,7 +74,7 @@ class Admin{
     				$(document).on('click', '.updated.notice.password_link .notice-dismiss', function(event){
     					jQuery.post('<?php echo esc_url(admin_url('admin-ajax.php')); ?>', {
 							'lwa_dismiss_notice':'password_link', 
-							'_nonce':'<?php echo wp_create_nonce('lwa_notice_password_link'); ?>'
+							'_nonce':'<?php echo esc_js( wp_create_nonce('lwa_notice_password_link') ); ?>'
         				});
     				});
     			});
@@ -109,7 +111,7 @@ class Admin{
 		global $lwa_data;
 		$lwa_data = array( 'legacy' => false ); //legacy is set by default until v5.
 		
-		if( !empty($_POST['lwasubmitted']) && current_user_can('list_users') && wp_verify_nonce($_POST['_nonce'], 'login-with-ajax-admin'.get_current_user_id()) ){
+		if( !empty($_POST['lwasubmitted']) && current_user_can('list_users') && isset($_POST['_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_nonce'] ) ), 'login-with-ajax-admin'.get_current_user_id()) ){
 			//Build the array of options here
 			$textareas = array();
 			foreach ($_POST as $postKey => $postValue){
@@ -148,11 +150,11 @@ class Admin{
 			\LoginWithAjax::$data = $lwa_data;
 			\LoginWithAjax::$template = $lwa_data['template'];
 			if( !empty($_POST['lwa_notification_override']) ){
-				$override_notification = $_POST['lwa_notification_override'] ? true:false;
+				$override_notification = !empty($_POST['lwa_notification_override']);
 				update_option('lwa_notification_override', $override_notification);
 			}
 			?>
-			<div class="updated"><p><strong><?php esc_html_e('Changes saved.'); ?></strong></p></div>
+			<div class="updated"><p><strong><?php esc_html_e('Changes saved.', 'login-with-ajax'); ?></strong></p></div>
 			<?php
 			do_action('lwa_settings_updated');
 		}else{
@@ -167,7 +169,7 @@ class Admin{
 		$lwa_submit_button = '<p class="lwa-actions"><button type="submit" class="button-primary">'. esc_html__('Save Changes','login-with-ajax') .'</button></p>';
 		?>
 		<div class="wrap tabs-active lwa">
-			<h1><?php esc_html_e('Login With Ajax', 'login-with-ajax'); ?></h1>
+			<h1><img src="<?php echo esc_url( LOGIN_WITH_AJAX_URL . 'assets/images/ajax-auth-logo.svg' ); ?>" alt="AJAX Auth" width="211" height="60" style="display:block;max-width:100%;height:auto;"></h1>
 			<h2 class="nav-tab-wrapper">
 				<?php
 				$tabs = $fixed_tabs = array(
@@ -183,9 +185,9 @@ class Admin{
 				
 				$tabs = apply_filters('lwa_settings_page_tabs', $tabs);
 				foreach( $tabs as $tab_key => $tab_name ){
-					$tab_link = $tabs_enabled ? esc_url(add_query_arg( array('lwa_tab'=>$tab_key))) : '';
+					$tab_link = $tabs_enabled ? add_query_arg( array('lwa_tab'=>$tab_key)) : '';
 					$active_class = ($tabs_enabled && !empty($_GET['lwa_tab']) && $_GET['lwa_tab'] == $tab_key) || $tab_key == 'general' ? 'nav-tab-active':'';
-					echo "<a href='$tab_link#$tab_key' id='lwa-menu-$tab_key' class='nav-tab $active_class'>$tab_name</a>";
+					echo "<a href='" . esc_url( $tab_link . '#' . $tab_key ) . "' id='lwa-menu-" . esc_attr( $tab_key ) . "' class='nav-tab " . esc_attr( $active_class ) . "'>" . wp_kses_post( $tab_name ) . '</a>';
 				}
 				?>
 			</h2>
@@ -198,18 +200,19 @@ class Admin{
 							foreach( $fixed_tabs as $fixed_tab => $tab_label ){
 								if( empty($tabs_enabled) || (!empty($_REQUEST['lwa_tab']) || $_REQUEST['lwa_tab'] == $fixed_tab) ){
 									?>
-									<div class="lwa-menu-<?php echo $fixed_tab ?> lwa-menu-group">
+									<div class="lwa-menu-<?php echo esc_attr($fixed_tab) ?> lwa-menu-group">
 										<?php include('settings/'.$fixed_tab.'.php'); ?>
 									</div>
 									<?php
 								}
 							}
 							// output custom tabs content here
-							if( !empty($tabs_enabled) && array_key_exists($_REQUEST['lwa_tab'], $tabs) && !array_key_exists($_REQUEST['lwa_tab'], $fixed_tabs) ){
+							$lwa_tab = isset($_REQUEST['lwa_tab']) ? sanitize_text_field( wp_unslash( $_REQUEST['lwa_tab'] ) ) : '';
+							if( !empty($tabs_enabled) && array_key_exists($lwa_tab, $tabs) && !array_key_exists($lwa_tab, $fixed_tabs) ){
 								?>
-								<div class="lwa-menu-<?php echo esc_attr($_REQUEST['lwa_tab']) ?> lwa-menu-group">
-									<?php do_action('lwa_settings_page_tab_'. $_REQUEST['lwa_tab']); ?>
-									<?php echo $lwa_submit_button; ?>
+								<div class="lwa-menu-<?php echo esc_attr($lwa_tab) ?> lwa-menu-group">
+									<?php do_action('lwa_settings_page_tab_'. $lwa_tab); ?>
+									<?php echo wp_kses_post( $lwa_submit_button ); ?>
 								</div>
 								<?php
 							}else{
@@ -218,14 +221,14 @@ class Admin{
 									?>
 									<div class="lwa-menu-<?php echo esc_attr($tab_key) ?> lwa-menu-group" style="display:none;">
 										<?php do_action('lwa_settings_page_tab_'. $tab_key); ?>
-										<?php echo $lwa_submit_button; ?>
+										<?php echo wp_kses_post( $lwa_submit_button ); ?>
 									</div>
 									<?php
 								}
 							}
 							?>
 							<input type="hidden" name="lwasubmitted" value="1" />
-							<input type="hidden" name="_nonce" value="<?php echo wp_create_nonce('login-with-ajax-admin'.get_current_user_id()); ?>" >
+							<input type="hidden" name="_nonce" value="<?php echo esc_attr( wp_create_nonce('login-with-ajax-admin'.get_current_user_id()) ); ?>" >
 						</form>
 					</div>
 					<?php if( $pro_nags  ): ?>
@@ -242,7 +245,7 @@ class Admin{
 	 * @param string $string
 	 */
 	public static function ph_esc( $string ){
-		echo str_replace(array('&lt;code&gt;','&lt;/code&gt;'), array('<code>','</code>'), $string);
+		echo wp_kses( str_replace(array('&lt;code&gt;','&lt;/code&gt;'), array('<code>','</code>'), $string), array( 'code' => array() ) );
 	}
 }
 

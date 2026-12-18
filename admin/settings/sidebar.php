@@ -1,8 +1,9 @@
+<?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 
 <div id="postbox-container-1" class="postbox-container">
 	<div class="postbox ">
 		<button type="button" class="handlediv button-link" aria-expanded="true">
-			<span class="screen-reader-text">** <?php echo sprintf(esc_html__('Toggle panel: %s'), esc_html__('Support this plugin!','login-with-ajax')); ?> **</span>
+			<span class="screen-reader-text">** <?php echo sprintf( /* translators: %s: Panel title. */ esc_html__('Toggle panel: %s', 'login-with-ajax'), esc_html__('Support this plugin!','login-with-ajax')); ?> **</span>
 			<span class="toggle-indicator" aria-hidden="true"></span>
 		</button>
 		<h2 class="hndle ui-sortable-handle">
@@ -19,7 +20,7 @@
 	</div>
 	<div class="postbox ">
 		<button type="button" class="handlediv button-link" aria-expanded="true">
-			<span class="screen-reader-text">** <?php echo sprintf(esc_html__('Toggle panel: %s'), esc_html__('Getting Help','login-with-ajax')); ?> **</span>
+			<span class="screen-reader-text">** <?php echo sprintf( /* translators: %s: Panel title. */ esc_html__('Toggle panel: %s', 'login-with-ajax'), esc_html__('Getting Help','login-with-ajax')); ?> **</span>
 			<span class="toggle-indicator" aria-hidden="true"></span>
 		</button>
 		<h2 class="hndle ui-sortable-handle">
@@ -33,7 +34,7 @@
 	</div>
 	<div class="postbox ">
 		<button type="button" class="handlediv button-link" aria-expanded="true">
-			<span class="screen-reader-text">** <?php echo sprintf(esc_html__('Toggle panel: %s'), esc_html__('Translating','login-with-ajax')); ?> **</span>
+			<span class="screen-reader-text">** <?php echo sprintf( /* translators: %s: Panel title. */ esc_html__('Toggle panel: %s', 'login-with-ajax'), esc_html__('Translating','login-with-ajax')); ?> **</span>
 			<span class="toggle-indicator" aria-hidden="true"></span>
 		</button>
 		<h2 class="hndle ui-sortable-handle">

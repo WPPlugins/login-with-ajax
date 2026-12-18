@@ -152,7 +152,7 @@ class Method {
 	 * @return string
 	 */
 	public static function get_text_select( $user ){
-		return sprintf( esc_html__('Authenticate via %s', 'login-with-ajax-pro'), static::get_name() );
+		return sprintf( /* translators: %s: Verification method name. */ esc_html__('Authenticate via %s', 'login-with-ajax'), static::get_name() );
 	}
 	
 	public static function get_text_request( $user ) {
@@ -194,7 +194,7 @@ class Method {
 					if( $resend_ts + static::$authentication_resend > time() ) {
 						$response['result'] = false;
 						$response['error_type'] = 'resend';
-						$response['error'] = esc_html__('Please allow %s before requesting a new code.', 'login-with-ajax');
+						$response['error'] = /* translators: %s: Time remaining, such as 30 seconds. */ esc_html__('Please allow %s before requesting a new code.', 'login-with-ajax');
 						$response['error'] = sprintf( $response['error'], human_time_diff( $resend_ts + static::$authentication_resend, time() ) );
 					} else {
 						$resend_ts = false;
@@ -209,7 +209,7 @@ class Method {
 			);
 			if ( static::$authentication_timeout > 0 ) {
 				$response['timeout'] = static::$authentication_timeout + time();
-				$response['text']['timeout'] = esc_html__('Your verification time has expired, please try again.', 'login-with-ajax-pro');
+				$response['text']['timeout'] = esc_html__('Your verification time has expired, please try again.', 'login-with-ajax');
 			}
 		} else {
 			$response['result'] = false;
@@ -240,13 +240,14 @@ class Method {
 	public static function get_form( $user = null ) {
 		ob_start();
 		?>
-		<form action="<?php echo LoginWithAjax::get_login_url(); ?>" method="post" class="lwa-2FA-method lwa-2FA-method-<?php echo esc_attr(static::$method); ?>" data-method="<?php echo esc_attr(static::$method); ?>"  style="<?php if( static::$svg_icon ) echo "--2FA-icon: url('data:image/svg+xml;base64," . base64_encode(static::$svg_icon) . "');"; ?>">
+		<form action="<?php echo esc_url( LoginWithAjax::get_login_url() ); ?>" method="post" class="lwa-2FA-method lwa-2FA-method-<?php echo esc_attr(static::$method); ?>" data-method="<?php echo esc_attr(static::$method); ?>"  style="<?php if( static::$svg_icon ) echo "--2FA-icon: url('data:image/svg+xml;base64," . esc_attr( base64_encode(static::$svg_icon) ) . "');"; ?>">
 			<div class="lwa-2FA-message"></div>
 			<div class="lwa-2FA-formdata">
 				<?php
 				if( did_action('login_head') && TwoFA::$authentication_required ){
 					foreach( $_REQUEST as $k => $v ){
-						echo '<input type="hidden" name="'.$k.'" value="'.esc_attr($v).'">';
+						if( !is_scalar($v) ) continue;
+						echo '<input type="hidden" name="'.esc_attr($k).'" value="'.esc_attr($v).'">';
 					}
 				}
 				?>
@@ -254,12 +255,12 @@ class Method {
 			<input type="hidden" name="2FA_id" class="lwa-2FA-data-id">
 			<input type="hidden" name="2FA" value="<?php echo esc_attr(static::$method); ?>" class="lwa-2FA-data-type">
 			<input type="hidden" name="login-with-ajax" value="2FA">
-			<?php echo static::get_form_fields( $user ); ?>
+			<?php echo static::get_form_fields( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- form inputs built by each method class, escaped where built. ?>
 			<?php /* if( $TwoFA['when'] === '1' && !empty($TwoFA['days']) ): //for future consideration ?>
 			<p>
 				<label style="font-weight:normal !important;">
 					<input type="checkbox" name="2FA_remember" value="1" class="lwa-rememberme" checked>
-					<?php esc_html_e('Remember this device', 'login-with-ajax-pro'); ?>
+					<?php esc_html_e('Remember this device', 'login-with-ajax'); ?>
 				</label>
 			</p>
 			<?php endif; */ ?>
@@ -282,7 +283,7 @@ class Method {
 	public static function user_profile( $user ) {
 		?>
 		<div class="lwa-2FA-method">
-			<div class="lwa-2FA-method-title"><?php echo static::get_name(); ?></div>
+			<div class="lwa-2FA-method-title"><?php echo esc_html( static::get_name() ); ?></div>
 			<div class="lwa-2FA-method-content">
 				<?php if( static::is_available( $user ) ) : ?>
 				<a href="#" class="lwa-2FA-trigger button button-primary"><?php esc_html_e('Activate', 'login-with-ajax'); ?></a>
@@ -334,12 +335,12 @@ class Method {
 	}
 	
 	public static function get_setup_description() {
-		return sprintf( esc_html__('Enable %s for your account.', 'login-with-ajax'), static::get_name() );
+		return sprintf( /* translators: %s: Verification method name. */ esc_html__('Enable %s for your account.', 'login-with-ajax'), static::get_name() );
 	}
 	
 	public static function get_setup_status_ready_text( $user ) {
 		if( static::is_setup_complete( $user ) ) {
-			return sprintf( esc_html__('%s is active for your account.', 'login-with-ajax'), static::get_name() );
+			return sprintf( /* translators: %s: Verification method name. */ esc_html__('%s is active for your account.', 'login-with-ajax'), static::get_name() );
 		}
 		return '';
 	}
@@ -348,13 +349,13 @@ class Method {
 		ob_start();
 		$text = esc_html__( 'Modify', 'login-with-ajax' );
 		?>
-		<button type="button" class="lwa-2FA-method-setup-reset" data-cancel-txt="<?php esc_html_e('Cancel', 'login-with-ajax'); ?>" data-modify-txt="<?php echo $text; ?>"><?php echo $text; ?></button>
+		<button type="button" class="lwa-2FA-method-setup-reset" data-cancel-txt="<?php esc_html_e('Cancel', 'login-with-ajax'); ?>" data-modify-txt="<?php echo esc_attr( $text ); ?>"><?php echo esc_html( $text ); ?></button>
 		<?php
 		return ob_get_clean();
 	}
 	
 	public static function get_setup_status_invalid_text() {
-		return sprintf( esc_html__('%s is not set up correctly.', 'login-with-ajax'), static::get_name() );
+		return sprintf( /* translators: %s: Verification method name. */ esc_html__('%s is not set up correctly.', 'login-with-ajax'), static::get_name() );
 	}
 	
 	public static function setup ( $user, $single = false ) {
@@ -364,7 +365,7 @@ class Method {
 		if( $enabled ) $classes[] = 'enabled';
 		if( $single ) $classes[] = 'lwa-2FA-method-required';
 		?>
-		<div class="lwa-2FA-method <?php echo esc_attr(implode(' ', $classes)); ?>" data-status="<?php echo esc_attr(static::get_setup_status($user)); ?>" data-method="<?php echo esc_attr(static::$method); ?>" data-verification="<?php echo static::$verification; ?>" data-needs-setup="<?php echo static::$needs_setup ? 1 : 0 ?>" style="<?php if( static::$svg_icon ) echo "--2FA-icon: url('data:image/svg+xml;base64," . base64_encode(static::$svg_icon) . "');"; ?>">
+		<div class="lwa-2FA-method <?php echo esc_attr(implode(' ', $classes)); ?>" data-status="<?php echo esc_attr(static::get_setup_status($user)); ?>" data-method="<?php echo esc_attr(static::$method); ?>" data-verification="<?php echo esc_attr( static::$verification ); ?>" data-needs-setup="<?php echo static::$needs_setup ? 1 : 0 ?>" style="<?php if( static::$svg_icon ) echo "--2FA-icon: url('data:image/svg+xml;base64," . esc_attr( base64_encode(static::$svg_icon) ) . "');"; ?>">
 			<input type="hidden" name="lwa_2FA[]" value="1">
 			<header>
 				<?php static::setup_header($user, !$single ); ?>
@@ -405,9 +406,9 @@ class Method {
 		?>
 		<div class="lwa-2FA-method-status">
 			<mark>
-				<?php echo static::get_setup_status_ready_text($user); ?>
+				<?php echo static::get_setup_status_ready_text($user); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML built by each method class, including Pro add-ons with tg: links that kses would strip. ?>
 			</mark>
-			<?php echo static::get_setup_status_reset_button(); ?>
+			<?php echo wp_kses_post( static::get_setup_status_reset_button() ); ?>
 		</div>
 		<div class="lwa-2FA-method-setup">
 			<?php static::get_setup_form( $user ); ?>

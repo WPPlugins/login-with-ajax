@@ -1,8 +1,9 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 global $lwa_submit_button, $lwa_data;
 ?>
 <h3><?php esc_html_e("Login Redirection Settings", 'login-with-ajax'); ?></h3>
-<p><em><?php echo esc_html(sprintf(__("If you'd like to send the user to a specific URL after %s, enter a full URL (e.g. http://wordpress.org/) in the fields below. The following placeholders can be used in all %s redirect links", 'login-with-ajax'), __('login','login-with-ajax'), __('login','login-with-ajax'))); ?></em></p>
+<p><em><?php echo esc_html(sprintf( /* translators: %1$s: login or logout, %2$s: login or logout. */ __("If you'd like to send the user to a specific URL after %1\$s, enter a full URL (e.g. http://wordpress.org/) in the fields below. The following placeholders can be used in all %2\$s redirect links", 'login-with-ajax'), __('login','login-with-ajax'), __('login','login-with-ajax'))); ?></em></p>
 <p>
 <ul>
 	<li><em><?php esc_html_e("Enter %LASTURL% to send the user back to the page they were previously on.", 'login-with-ajax'); ?></em></li>
@@ -90,7 +91,7 @@ global $lwa_submit_button, $lwa_data;
 					$role_login = ( !empty($lwa_data['role_login']) && is_array($lwa_data['role_login']) && array_key_exists($role, $lwa_data['role_login']) ) ? $lwa_data['role_login'][$role]:''
 					?>
 					<tr>
-						<th class="col"><?php echo translate_user_role($details['name']) ?></th>
+						<th class="col"><?php echo esc_html( translate_user_role($details['name']) ) ?></th>
 						<td>
 							<input type='text' class='widefat' name='lwa_role_login_<?php echo esc_attr($role) ?>' value="<?php echo esc_attr($role_login); ?>">
 							<?php
@@ -108,7 +109,7 @@ global $lwa_submit_button, $lwa_data;
 
 
 <h3><?php esc_html_e("Logout Redirection Settings", 'login-with-ajax'); ?></h3>
-<p><em><?php echo esc_html(sprintf(__("If you'd like to send the user to a specific URL after %s, enter a full URL (e.g. http://wordpress.org/) in the fields below. The following placeholders can be used in all %s redirect links", 'login-with-ajax'), __('logout','login-with-ajax'), __('logout','login-with-ajax'))); ?></em></p>
+<p><em><?php echo esc_html(sprintf( /* translators: %1$s: login or logout, %2$s: login or logout. */ __("If you'd like to send the user to a specific URL after %1\$s, enter a full URL (e.g. http://wordpress.org/) in the fields below. The following placeholders can be used in all %2\$s redirect links", 'login-with-ajax'), __('logout','login-with-ajax'), __('logout','login-with-ajax'))); ?></em></p>
 <ul>
 	<li><em><?php esc_html_e("Enter %LASTURL% to send the user back to the page they were previously on.", 'login-with-ajax'); ?></em></li>
 	<?php if( class_exists('SitePress') ): ?>
@@ -141,7 +142,7 @@ global $lwa_submit_button, $lwa_data;
 					$role_logout = ( !empty($lwa_data['role_logout']) && is_array($lwa_data['role_logout']) && array_key_exists($role, $lwa_data['role_logout']) ) ? $lwa_data['role_logout'][$role]:''
 					?>
 					<tr>
-						<th class='col'><?php echo translate_user_role($details['name']) ?></th>
+						<th class='col'><?php echo esc_html( translate_user_role($details['name']) ) ?></th>
 						<td>
 							<input type='text' class='widefat' name='lwa_role_logout_<?php echo esc_attr($role) ?>' value="<?php echo esc_attr($role_logout); ?>">
 							<?php lwa_icl_inputs_roles('role_logout', $lwa_data, $role); ?>
@@ -155,4 +156,4 @@ global $lwa_submit_button, $lwa_data;
 	</tr>
 </table>
 <?php do_action('lwa_settings_page_redirection'); ?>
-<?php echo $lwa_submit_button; ?>
+<?php echo wp_kses_post( $lwa_submit_button ); ?>

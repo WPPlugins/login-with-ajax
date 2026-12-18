@@ -1,5 +1,6 @@
 <?php
 namespace Login_With_AJAX;
+if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * Handles the registration and display of admin notices, including storage and retrieval of individual Admin_Notice notice objects. 
  * @since 5.8.2.0
@@ -175,9 +176,10 @@ class Admin_Notices {
 	 */
 	public static function dismiss_admin_notice(){
 		if( empty($_REQUEST['notice']) ) return;
-		if( empty($_REQUEST['nonce']) || !wp_verify_nonce($_REQUEST['nonce'], $_REQUEST['action'].$_REQUEST['notice'].get_current_user_id() ) ) die('Invalid Nonce');
-		$key = $_REQUEST['notice'];
-		$network = $_REQUEST['action'] == 'lwa_dismiss_network_admin_notice';
+		$key = sanitize_text_field( wp_unslash( $_REQUEST['notice'] ) );
+		$action = isset($_REQUEST['action']) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '';
+		if( empty($_REQUEST['nonce']) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ), $action.$key.get_current_user_id() ) ) die('Invalid Nonce');
+		$network = $action == 'lwa_dismiss_network_admin_notice';
 		//get the notice
 		$Admin_Notice = self::get_notice($key, $network);
 		if( $Admin_Notice->is_user_notice() ){
@@ -190,7 +192,7 @@ class Admin_Notices {
 				$result = update_user_meta( $user_id, '_lwa_dismissed_notices', $dismissed_notices);
 			}
 		}else{
-			$result = self::remove($_REQUEST['notice'], $network);
+			$result = self::remove($key, $network);
 		}
 		if( !empty($_REQUEST['redirect']) ){
 			wp_safe_redirect( wp_get_referer() );

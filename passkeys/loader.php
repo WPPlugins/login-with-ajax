@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 if ( is_admin() ) {
 	include('passkeys-admin.php');
 }

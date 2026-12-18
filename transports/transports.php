@@ -1,4 +1,5 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
 include('trait-recipient.php');
 include('trait-webhooks.php');
 include('transport.php');
